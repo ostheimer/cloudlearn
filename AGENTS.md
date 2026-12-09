@@ -4,6 +4,12 @@ CloudLearn is a flashcard learning product: an Expo mobile app (`apps/mobile`), 
 client and legal pages (`apps/web`), and an API (`apps/api`). Architecture and setup are in
 `README.md`; plans in `ROADMAP.md` and `BACKLOG.md`; runbooks in `docs/runbooks/`.
 
+## Program for this project
+
+This project runs in **Codex**: the PM chat and all work chats live there. No work on this project is
+started from Claude Code. Overlaps with other projects are coordinated through a GitHub issue.
+(Owner's decision, 2026-12-09)
+
 ## Commands
 
 ```bash
