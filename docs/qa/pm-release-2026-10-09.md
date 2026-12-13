@@ -59,6 +59,7 @@ Mobile Änderungen in #759/#760 erreichen vorhandene iPhones nicht durch diesen 
 - #756/#758: Budgetmechanismus vorbereitet, aber nicht übernommen/aktiviert. Benötigt tatsächliches Google-Projekt und bewilligte Budgets. Die deaktivierten Standardwerte würden neue KI-Aufrufe blockieren.
 - #735/#597 und weitere Gerätegates: gebündelte reale Geräteabnahme fehlt.
 - Apple: öffentlich weiterhin Version 1.0 mit einem iPhone-Screenshot, ohne iPad-Screenshots. Der interne Status der eingereichten fünf Bilder lässt sich derzeit wegen abgelaufener Anmeldung nicht lesen.
+  - Nachtrag vom 13.12.2026 zu [#772](https://github.com/ostheimer/cloudlearn/issues/772). Die neue [deutsche Serie](../screens/app-store/README.md) ist für die nächste Version vorbereitet. Vor der Einreichung am tatsächlich ausgewählten App-Build prüfen, ob Deutsch und Englisch im App-Bundle über `.lproj` oder `CFBundleLocalizations` in der `Info.plist` enthalten sind. Nach Freigabe den Eintrag „Sprachen“ im österreichischen Store kontrollieren. Die lokalisierten Store-Texte allein belegen die Anzeige nicht ([Apple Developer Forums](https://developer.apple.com/forums/thread/765946)).
 
 Kein Sammel-Issue wird allein aufgrund einer Teilkorrektur geschlossen. Tests, Produktionsdeployment und tatsächliche Geräteabnahme bleiben getrennte Nachweise.
 

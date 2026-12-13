@@ -1,6 +1,6 @@
 # Store Metadata Draft
 
-Stand: 2026-05-02
+Stand: 2026-12-13
 
 ## Positionierung
 
@@ -8,14 +8,14 @@ Stand: 2026-05-02
 
 ## App-Name
 
-- Primär: `clearn`
-- Optionaler Langname für Store-Kontext: `clearn — KI Karteikarten`
+- Deutsch: `clearn – KI-Karteikarten`
+- Englisch: `clearn`
 
 ## Untertitel
 
 ### Deutsch
 
-Aus Fotos Karteikarten machen
+Fotografieren, lernen, merken
 
 ### Englisch
 
@@ -25,7 +25,7 @@ Turn notes into flashcards
 
 ### Deutsch
 
-Fotografiere Lernmaterial, erstelle Karteikarten und wiederhole sie direkt auf deinem iPhone.
+Fotografiere deine Schulunterlagen und lass die KI daraus Karteikarten erstellen. Spare Zeit bei der Vorbereitung und lerne gezielt für deine nächste Prüfung.
 
 ### Englisch
 
@@ -43,20 +43,28 @@ clearn helps you turn photos, text, and PDFs into flashcards and keep your study
 
 ## Lange Beschreibung — Deutsch
 
-clearn ist für alle gedacht, die Lernstoff schnell in wiederholbare Karteikarten verwandeln möchten.
+Morgen Prüfung und noch einen ganzen Stapel Unterlagen vor dir?
 
-Scanne Lernmaterial, importiere Text oder nutze PDFs, um daraus Karten zu erstellen. Danach kannst du deine Decks organisieren, fällige Karten lernen und deinen Fortschritt über Tagesziele und Streaks verfolgen.
+Fotografiere eine Seite aus deinem Heft. Aus „Merkur ist der Sonne am nächsten“ macht clearn zum Beispiel die Frage „Welcher Planet ist der Sonne am nächsten?“ und die passende Antwort. Du prüfst die Vorschläge der KI, änderst bei Bedarf einzelne Karten und speicherst sie in deiner Bibliothek.
 
-Wichtige Funktionen:
+Du kannst auch Text einfügen, eine Webseite per Link einlesen oder PDFs mit Text importieren. Für die KI brauchst du Lernpunkte. Beim Lernen verdienst du neue Punkte.
 
-- Karteikarten aus Fotos, Texten, URLs und PDFs erstellen
-- Decks und Karten übersichtlich organisieren
-- Fällige Karten in kurzen Sessions lernen
-- Fortschritt, Tagesziel und Streak verfolgen
-- Optional mit Face ID lokal schützen
-- Mit Konto über Geräte hinweg synchronisieren
+Wie gut sitzt der Stoff schon?
+• Dreh Karteikarten um, löse ein Quiz oder fülle Lücken aus.
+• Ordne Begriffe zu und probiere vor der Prüfung einen Test.
+• In der Statistik siehst du, wie oft du richtig liegst.
 
-clearn kann zuerst ohne Konto ausprobiert werden. Für Scans, Synchronisierung, Lernfortschritt und Käufe ist danach ein Konto erforderlich.
+Wenn du eine Karte bewertest, plant clearn die nächste Wiederholung. So übst du schwierige Karten häufiger und wiederholst fällige Karten zur richtigen Zeit.
+
+Mit clearn Pro kannst du mehr Karten speichern, Decks zum Offline-Lernen herunterladen und Teile von Bildern zum Üben verdecken. Du erhältst jeden Monat Lernpunkte und brauchst für jeden Scan weniger davon. Pro gibt es als Monats- oder Jahresabo. Das Abo verlängert sich automatisch, bis du es in deinem Apple-Konto kündigst. Mit clearn Lifetime schaltest du Pro einmalig ohne Abo frei.
+
+Du kannst clearn ohne Konto ausprobieren. Für Scans, Synchronisierung, Lernfortschritt und Käufe ist ein Konto erforderlich. Auf unterstützten Geräten kannst du die App zusätzlich mit Face ID schützen.
+
+Nutzungsbedingungen
+https://clearn-web.vercel.app/terms
+
+Datenschutz
+https://clearn-web.vercel.app/privacy
 
 ## Long Description — English
 
@@ -77,7 +85,7 @@ You can explore clearn without an account first. Scans, sync, study progress, an
 
 ## Keywords — Deutsch
 
-karteikarten, lernen, KI, schule, studium, prüfung, flashcards, OCR, notizen, wissen
+prüfung,schule,studium,matura,abitur,vokabeln,quiz,lernzettel,notizen,flashcards,wiederholen,pdf
 
 ## Keywords — Englisch
 
@@ -87,11 +95,12 @@ flashcards, study, AI, notes, exam, school, university, OCR, spaced repetition, 
 
 ### Deutsch
 
-- Foto aufnehmen und Lernmaterial erfassen
-- Aus Text automatisch Karteikarten erstellen
-- Fällige Karten in kurzen Sessions lernen
-- Decks und Fortschritt im Blick behalten
-- Konto, Datenschutz und Face ID verwalten
+- Vom Foto zur Karteikarte
+- Die KI übernimmt die Arbeit
+- Lerne auf deine Art
+- Teste dein Wissen
+- Behalte deinen Fortschritt im Blick
+- Dein Lernstoff an einem Ort
 
 ### Englisch
 
@@ -105,5 +114,5 @@ flashcards, study, AI, notes, exam, school, university, OCR, spaced repetition, 
 
 - Claims zu PDF/OCR nur beibehalten, wenn der MVP im TestFlight-Build wirklich stabil funktioniert.
 - Begriffe in Paywall, Store-Text und App müssen deckungsgleich bleiben.
-- Screenshot-Captions an die finalen Screens anpassen.
+- Deutsche Reihenfolge mit der [Bildserie](../screens/app-store/README.md) und dem einzureichenden Build abgleichen.
 - Datenschutz- und Werbeaussagen gegen [docs/runbooks/app-store-privacy-ads.md](/docs/runbooks/app-store-privacy-ads.md) prüfen.

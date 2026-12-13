@@ -11,7 +11,8 @@ EAS-Konfiguration oder externe Dashboards voneinander abweichen.
 ## Branding
 
 - Produktname: `clearn.ai`
-- App-Name im Store und auf dem Gerät: `clearn`
+- App-Name auf dem Gerät und im englischen Store: `clearn`
+- Deutscher Store-Name für die nächste Version: `clearn – KI-Karteikarten`
 - Expo Slug: `clearn`
 
 ## Native App-Identitäten

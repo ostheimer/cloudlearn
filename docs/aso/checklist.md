@@ -4,14 +4,12 @@
 
 - App-Name lokalisiert (DE/EN).
 - Untertitel mit Kernversprechen.
-- Screenshots für Scan, OCR-Korrektur, Review-Flow, Paywall.
-- App Preview Video für iOS/Android.
-- Screenshots für Auth, Deck-Bibliothek, Offline-Lernen und PDF-Import-MVP.
+- [Deutsche iPhone-Serie](../screens/app-store/README.md) mit Foto, Vorschau, Lernarten, Quiz, Fortschritt und Bibliothek.
 - TestFlight-/Closed-Beta-Build mit derselben Copy wie Store-Eintrag.
 
 ## Metadata
 
-- Primäre Keywords für DACH-Lernmarkt.
+- Deutsche Keywords zusammen höchstens 100 UTF-8-Bytes, pro Begriff mindestens drei Zeichen.
 - Changelog-Template pro Release.
 - Datenschutz- und Support-URL aktuell.
 - TestFlight-/Beta-Beschreibung erklärt Kernflow in 2-3 Sätzen.

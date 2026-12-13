@@ -72,7 +72,7 @@ const inputDir = path.resolve(
 );
 const outputDir = path.resolve(
   repoRoot,
-  args.output ?? "docs/screens/app-store/ios/de-DE",
+  args.output ?? ".tmp/app-store-draft/de-DE",
 );
 
 if (useLegacyDocScreens) {
