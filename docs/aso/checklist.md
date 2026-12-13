@@ -24,8 +24,8 @@ pnpm --filter @clearn/mobile store:check
 
 ## Privacy / Ads
 
-- ATT-Flow ist in Review Notes beschrieben: erst kontextueller Pre-Prompt, dann native ATT-Abfrage nur bei Bedarf.
-- Rewarded Ads werden in den Store-Texten als nicht-personalisierte Fallback-Variante beschrieben, wenn kein ATT-Opt-in vorliegt.
+- Bei deaktivierter Werbung am ausgewählten Build prüfen, dass weder ein Hinweis zur Tracking-Freigabe noch die ATT-Abfrage erscheint.
+- Bei `REAL_ADS_ENABLED=false` keine Werbung für Lernpunkte anbieten, simulieren oder in Store-Texten versprechen.
 - App Store Connect Privacy Questionnaire wird gegen die tatsächlich eingebundenen SDKs beantwortet, nicht nur gegen den eigenen App-Code.
 - Google Mobile Ads und UMP-Privacy-Manifests sind vor der Einreichung gegen den Privacy Report eines echten iOS-Archives geprüft.
 - Privacy-Details, Tracking-Angaben und Review Notes verweisen auf das Runbook [docs/runbooks/app-store-privacy-ads.md](/docs/runbooks/app-store-privacy-ads.md).

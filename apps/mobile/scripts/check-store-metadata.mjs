@@ -224,8 +224,13 @@ checkNoForbiddenDraftWords("Store fill-in metadata", fillInDescription);
 record(screenshotCaptions.length === 6, "Fill-in pack has six screenshot captions");
 record(draftScreenshotCaptions.length === 6, "Draft has six German screenshot captions");
 record(new Set(screenshotCaptions).size === 6, "German captions are distinct");
-for (const [index, caption] of screenshotCaptions.entries()) {
+for (const [index, id] of expected.screenshotIds.entries()) {
+  const caption = screenshotCaptions[index];
   record(draftScreenshotCaptions[index] === caption, `Draft matches caption ${index + 1}: ${caption}`);
+  record(
+    docs.screenshots.includes(`| [${id}](ios/de-DE/${id}.png) | ${caption} |`),
+    `${id} matches the caption in the screenshot list`,
+  );
 }
 
 console.log("");

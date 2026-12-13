@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
-import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { tmpdir } from "node:os";
+import { readFileSync, readdirSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
@@ -26,5 +28,33 @@ it("enthält sechs unterschiedliche RGB-Dateien in der richtigen Reihenfolge", a
     expect(await sharp(image).metadata()).toMatchObject({
       format: "png", width: 1320, height: 2868, channels: 3, space: "srgb", hasAlpha: false,
     });
+  }
+});
+
+it("erkennt auch in beiden Textquellen gemeinsam vertauschte Bildtitel", () => {
+  const root = new URL("../../../", here);
+  const temp = mkdtempSync(join(tmpdir(), "clearn-store-"));
+  const checker = "apps/mobile/scripts/check-store-metadata.mjs";
+  try {
+    for (const file of [
+      checker, "apps/mobile/ads-mode.json", "docs/screens/app-store/README.md",
+      "docs/aso/checklist.md", "docs/aso/store-metadata-draft.md",
+      "docs/runbooks/app-store-connect-fill-in.md", "docs/runbooks/app-store-review-notes.md",
+      "docs/runbooks/product-identities.md",
+    ]) {
+      let text = readFileSync(new URL(file, root), "utf8");
+      if (file.endsWith("draft.md") || file.endsWith("fill-in.md")) {
+        text = text.replace(/Lerne auf deine Art|Teste dein Wissen/g, title =>
+          title === "Lerne auf deine Art" ? "Teste dein Wissen" : "Lerne auf deine Art");
+      }
+      const target = join(temp, file);
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, text);
+    }
+    const report = spawnSync(process.execPath, [join(temp, checker)], { encoding: "utf8" });
+    expect(report.status).toBe(1);
+    expect(report.stdout).toContain("INVALID: 03-lernarten");
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
   }
 });
