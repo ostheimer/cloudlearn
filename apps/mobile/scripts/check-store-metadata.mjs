@@ -16,7 +16,7 @@ const files = {
 };
 
 const expected = {
-  appName: "clearn",
+  appName: "clearn – KI-Karteikarten",
   bundleId: "app.clearn",
   sku: "app.clearn",
   appStoreConnectAppId: "6766691399",
@@ -26,10 +26,10 @@ const expected = {
   marketingUrl: "https://clearn-web.vercel.app",
   privacyUrl: "https://clearn-web.vercel.app/privacy",
   impressumUrl: "https://clearn-web.vercel.app/impressum",
-  subtitleDe: "Aus Fotos Karteikarten machen",
+  subtitleDe: "Fotografieren, lernen, merken",
   subtitleEn: "Turn notes into flashcards",
   promotionDe:
-    "Fotografiere Lernmaterial, erstelle Karteikarten und wiederhole sie direkt auf deinem iPhone.",
+    "Fotografiere deine Schulunterlagen und lass die KI daraus Karteikarten erstellen. Spare Zeit bei der Vorbereitung und lerne gezielt für deine nächste Prüfung.",
   productIds: [
     "ai.clearn.pro.monthly",
     "ai.clearn.pro.annual",
@@ -45,7 +45,7 @@ const expected = {
     "ATT-Opt-in",
     "Konto-Löschung",
   ],
-  screenshotIds: ["01-home", "02-scan", "03-deck", "04-learn", "05-profile"],
+  screenshotIds: ["01-foto", "02-vorschau", "03-lernarten", "04-quiz", "05-fortschritt", "06-bibliothek"],
 };
 
 const maxLengths = {
@@ -200,7 +200,16 @@ record(draftPromotionDe === expected.promotionDe, "Draft German promotion text m
 
 checkLength("German subtitle", fillInSubtitle, maxLengths.subtitle);
 checkLength("German promotion text", fillInPromotion, maxLengths.promotion);
-checkLength("German keywords", fillInKeywords, maxLengths.keywords);
+const keywordBytes = Buffer.byteLength(fillInKeywords, "utf8");
+record(keywordBytes <= maxLengths.keywords, "German keyword bytes", `${keywordBytes}/100`);
+record(fillInKeywords.split(",").every(word => [...word].length > 2), "German keywords have at least three characters each");
+record(docs.metadata.includes(`- Deutsch: \`${expected.appName}\``), "German name matches draft");
+checkLength("German name", expected.appName, 30);
+record(docs.metadata.includes(`## Keywords — Deutsch\n\n${fillInKeywords}\n\n## `), "German keywords match draft");
+record(docs.metadata.includes(`## Lange Beschreibung — Deutsch\n\n${fillInDescription}\n\n## `), "German description matches draft");
+includesAll("German description", fillInDescription, [
+  "clearn Pro", "clearn Lifetime", "Wiederholung", expected.privacyUrl, `${expected.marketingUrl}/terms`,
+]);
 checkLength("German description", fillInDescription, maxLengths.description);
 
 record(!/\s/.test(fillInKeywords), "German keywords have no whitespace");
@@ -212,10 +221,16 @@ record(fillInDescription.includes("Face ID"), "Description mentions Face ID");
 record(fillInDescription.includes("PDFs"), "Description mentions PDF scope");
 checkNoForbiddenDraftWords("Store fill-in metadata", fillInDescription);
 
-record(screenshotCaptions.length === 5, "Fill-in pack has five screenshot captions");
-record(draftScreenshotCaptions.length === 5, "Draft has five German screenshot captions");
-for (const caption of screenshotCaptions) {
-  record(draftScreenshotCaptions.includes(caption), `Draft includes caption: ${caption}`);
+record(screenshotCaptions.length === 6, "Fill-in pack has six screenshot captions");
+record(draftScreenshotCaptions.length === 6, "Draft has six German screenshot captions");
+record(new Set(screenshotCaptions).size === 6, "German captions are distinct");
+for (const [index, id] of expected.screenshotIds.entries()) {
+  const caption = screenshotCaptions[index];
+  record(draftScreenshotCaptions[index] === caption, `Draft matches caption ${index + 1}: ${caption}`);
+  record(
+    docs.screenshots.includes(`| [${id}](ios/de-DE/${id}.png) | ${caption} |`),
+    `${id} matches the caption in the screenshot list`,
+  );
 }
 
 console.log("");
@@ -248,7 +263,7 @@ console.log("Screenshot workflow");
 console.log("");
 
 includesAll("Screenshot README", docs.screenshots, expected.screenshotIds);
-record(docs.screenshots.includes("1242 x 2688"), "Screenshot README documents final size");
+record(docs.screenshots.includes("1320 x 2868"), "Screenshot README documents final size");
 record(docs.screenshots.includes("echte Umlaute"), "Screenshot README requires real German umlauts");
 record(docs.asoChecklist.includes("Store-Metadata-Entwurf"), "ASO checklist links metadata draft");
 record(docs.asoChecklist.includes("App-Store-Connect-Ausfüllpaket"), "ASO checklist links fill-in pack");

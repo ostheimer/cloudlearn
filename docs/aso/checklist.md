@@ -4,14 +4,12 @@
 
 - App-Name lokalisiert (DE/EN).
 - Untertitel mit Kernversprechen.
-- Screenshots für Scan, OCR-Korrektur, Review-Flow, Paywall.
-- App Preview Video für iOS/Android.
-- Screenshots für Auth, Deck-Bibliothek, Offline-Lernen und PDF-Import-MVP.
+- [Deutsche iPhone-Serie](../screens/app-store/README.md) mit Foto, Vorschau, Lernarten, Quiz, Fortschritt und Bibliothek.
 - TestFlight-/Closed-Beta-Build mit derselben Copy wie Store-Eintrag.
 
 ## Metadata
 
-- Primäre Keywords für DACH-Lernmarkt.
+- Deutsche Keywords zusammen höchstens 100 UTF-8-Bytes, pro Begriff mindestens drei Zeichen.
 - Changelog-Template pro Release.
 - Datenschutz- und Support-URL aktuell.
 - TestFlight-/Beta-Beschreibung erklärt Kernflow in 2-3 Sätzen.
@@ -26,8 +24,8 @@ pnpm --filter @clearn/mobile store:check
 
 ## Privacy / Ads
 
-- ATT-Flow ist in Review Notes beschrieben: erst kontextueller Pre-Prompt, dann native ATT-Abfrage nur bei Bedarf.
-- Rewarded Ads werden in den Store-Texten als nicht-personalisierte Fallback-Variante beschrieben, wenn kein ATT-Opt-in vorliegt.
+- Bei deaktivierter Werbung am ausgewählten Build prüfen, dass weder ein Hinweis zur Tracking-Freigabe noch die ATT-Abfrage erscheint.
+- Bei `REAL_ADS_ENABLED=false` keine Werbung für Lernpunkte anbieten, simulieren oder in Store-Texten versprechen.
 - App Store Connect Privacy Questionnaire wird gegen die tatsächlich eingebundenen SDKs beantwortet, nicht nur gegen den eigenen App-Code.
 - Google Mobile Ads und UMP-Privacy-Manifests sind vor der Einreichung gegen den Privacy Report eines echten iOS-Archives geprüft.
 - Privacy-Details, Tracking-Angaben und Review Notes verweisen auf das Runbook [docs/runbooks/app-store-privacy-ads.md](/docs/runbooks/app-store-privacy-ads.md).

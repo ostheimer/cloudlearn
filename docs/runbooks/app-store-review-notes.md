@@ -62,7 +62,7 @@ Rewarded Ads sind in diesem Release deaktiviert (`REAL_ADS_ENABLED=false`).
 Die App bietet keine Werbeaktion zum Verdienen von LP und simuliert keine Werbung.
 Die Tracking-Einstellungen im Profil bleiben vorhanden und zeigen den deaktivierten
 Werbeumfang. ATT-Codefix und Production-Prebuild sind lokal geprüft; eine früher
-gespeicherte Zustimmung aktiviert keine Werbung. Vor der Einreichung muss der
+gespeicherte Zustimmung (ATT-Opt-in) aktiviert keine Werbung. Vor der Einreichung muss der
 korrigierte signierte Store-Build bestätigen, dass es keine ATT-Abfrage oder
 Zustimmungs-Controls gibt.
 Die Datenschutzangaben sind vor Einreichung anhand des tatsächlichen Release-Builds

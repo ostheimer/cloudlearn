@@ -1,11 +1,11 @@
 # App Store Connect Fill-In Pack
 
-Stand: 2026-09-22
+Deutsches Store-Paket vom 13.12.2026 für die nächste Version. Der Dashboard-Stand unten ist historisch.
 
 ## Ziel
 
 Diese Datei ist das Copy/Paste-Paket für die App-Store-Connect-Seite von `clearn`.
-Sie bündelt die Felder, die auf der Version-1.0-Seite und den angrenzenden
+Sie bündelt die Felder, die auf der Versionsseite und den angrenzenden
 App-Store-Bereichen einzutragen sind.
 
 Nicht auf `Zur Prüfung hinzufügen` klicken, bevor die offenen Punkte im
@@ -13,7 +13,7 @@ Abschnitt [Vor Review-Submission](#vor-review-submission) erledigt sind.
 
 ## Kanonische App-Daten
 
-- App-Name: `clearn`
+- App-Name: `clearn – KI-Karteikarten` (Deutsch)
 - Bundle ID: `app.clearn`
 - SKU: `app.clearn`
 - App Store Connect App ID: `6766691399`
@@ -62,31 +62,39 @@ Quellen: [Apple zum Entwicklernamen](https://developer.apple.com/help/app-store-
   Erst nach der Apple-Verbindung können Store-Produkte und das Offering
   verknüpft und auf einem Gerät geprüft werden.
 
-## Version 1.0 — Deutsch
+## Nächste iPhone-Version — Deutsch
 
 ### Werbetext
 
 ```text
-Fotografiere Lernmaterial, erstelle Karteikarten und wiederhole sie direkt auf deinem iPhone.
+Fotografiere deine Schulunterlagen und lass die KI daraus Karteikarten erstellen. Spare Zeit bei der Vorbereitung und lerne gezielt für deine nächste Prüfung.
 ```
 
 ### Beschreibung
 
 ```text
-clearn ist für alle gedacht, die Lernstoff schnell in wiederholbare Karteikarten verwandeln möchten.
+Morgen Prüfung und noch einen ganzen Stapel Unterlagen vor dir?
 
-Scanne Lernmaterial, importiere Text oder nutze PDFs, um daraus Karten zu erstellen. Danach kannst du deine Decks organisieren, fällige Karten lernen und deinen Fortschritt über Tagesziele und Streaks verfolgen.
+Fotografiere eine Seite aus deinem Heft. Aus „Merkur ist der Sonne am nächsten“ macht clearn zum Beispiel die Frage „Welcher Planet ist der Sonne am nächsten?“ und die passende Antwort. Du prüfst die Vorschläge der KI, änderst bei Bedarf einzelne Karten und speicherst sie in deiner Bibliothek.
 
-Wichtige Funktionen:
+Du kannst auch Text einfügen, eine Webseite per Link einlesen oder PDFs mit Text importieren. Für die KI brauchst du Lernpunkte. Beim Lernen verdienst du neue Punkte.
 
-- Karteikarten aus Fotos, Texten, URLs und PDFs erstellen
-- Decks und Karten übersichtlich organisieren
-- Fällige Karten in kurzen Sessions lernen
-- Fortschritt, Tagesziel und Streak verfolgen
-- Optional mit Face ID lokal schützen
-- Mit Konto über Geräte hinweg synchronisieren
+Wie gut sitzt der Stoff schon?
+• Dreh Karteikarten um, löse ein Quiz oder fülle Lücken aus.
+• Ordne Begriffe zu und probiere vor der Prüfung einen Test.
+• In der Statistik siehst du, wie oft du richtig liegst.
 
-clearn kann zuerst ohne Konto ausprobiert werden. Für Scans, Synchronisierung, Lernfortschritt und Käufe ist danach ein Konto erforderlich.
+Wenn du eine Karte bewertest, plant clearn die nächste Wiederholung. So übst du schwierige Karten häufiger und wiederholst fällige Karten zur richtigen Zeit.
+
+Mit clearn Pro kannst du mehr Karten speichern, Decks zum Offline-Lernen herunterladen und Teile von Bildern zum Üben verdecken. Du erhältst jeden Monat Lernpunkte und brauchst für jeden Scan weniger davon. Pro gibt es als Monats- oder Jahresabo. Das Abo verlängert sich automatisch, bis du es in deinem Apple-Konto kündigst. Mit clearn Lifetime schaltest du Pro einmalig ohne Abo frei.
+
+Du kannst clearn ohne Konto ausprobieren. Für Scans, Synchronisierung, Lernfortschritt und Käufe ist ein Konto erforderlich. Auf unterstützten Geräten kannst du die App zusätzlich mit Face ID schützen.
+
+Nutzungsbedingungen
+https://clearn-web.vercel.app/terms
+
+Datenschutz
+https://clearn-web.vercel.app/privacy
 ```
 
 Hinweis: Vor Submission die PDF-/URL-Claims nur beibehalten, wenn der hochgeladene
@@ -96,7 +104,7 @@ formulieren.
 ### Keywords
 
 ```text
-karteikarten,lernen,schule,studium,prüfung,flashcards,ocr,notizen,wissen,quiz
+prüfung,schule,studium,matura,abitur,vokabeln,quiz,lernzettel,notizen,flashcards,wiederholen,pdf
 ```
 
 ### Support-URL
@@ -116,7 +124,7 @@ https://clearn-web.vercel.app
 ### Untertitel
 
 ```text
-Aus Fotos Karteikarten machen
+Fotografieren, lernen, merken
 ```
 
 ### Kategorie
@@ -141,39 +149,17 @@ ungefilterten UGC-Flows enthalten sind.
 
 ### Upload-Regel
 
-- App Store Connect verlangt 1 bis 10 Screenshots pro relevanter Lokalisierung.
-- Formate: `.png`, `.jpg` oder `.jpeg`.
-- Für die aktuell sichtbare iPhone-Version-1.0-Seite werden Portrait-Sizes wie
-  `1242 x 2688` oder `1284 x 2778` akzeptiert.
-- Apple listet für neue 6.9-Zoll-iPhones zusätzlich größere Portrait-Sizes
-  wie `1260 x 2736`, `1290 x 2796` und `1320 x 2868`.
-- Falls die UI über Gerätegrößen hinweg gleich ist, reicht laut Apple die
-  höchste benötigte Auflösung; App Store Connect skaliert dann für kleinere
-  Größen.
-
-### Shotlist für v1
-
-1. Home: Tagesziel, Streak und `Karten lernen`
-2. Scan: Foto/Text/PDF-Einstieg mit klarer Konto- oder Scan-Kommunikation
-3. Karten-Erstellung: erkannter Text oder Import-Ergebnis vor dem Speichern
-4. Lernen: Karten-Review mit Antwort/Feedback-Aktion
-5. Bibliothek: Decks und Fortschritt
-6. Profil: Konto, Face ID, Datenschutz, Support und Abo-Verwaltung
-7. Paywall: Pro-/Lifetime-Angebot mit Restore
-8. Onboarding oder Login: `Erst einmal ohne Login starten` und Login-Optionen
-
-Für den ersten Upload ist die fokussierte 5er-Serie in
-[docs/screens/app-store/README.md](/docs/screens/app-store/README.md)
-priorisiert. Weitere Screenshots können danach ergänzt werden.
+Die [sechs deutschen iPhone-Bilder](../screens/app-store/README.md) in der Reihenfolge 01 bis 06 verwenden. Sie enthalten die Überschriften bereits. Format je Bild `1320 x 2868`, PNG in RGB ohne Alpha. Die Übersicht dient nur zur Kontrolle.
 
 ### Captions
 
 ```text
-Foto aufnehmen und Lernmaterial erfassen
-Aus Text automatisch Karteikarten erstellen
-Fällige Karten in kurzen Sessions lernen
-Decks und Fortschritt im Blick behalten
-Konto, Datenschutz und Face ID verwalten
+Vom Foto zur Karteikarte
+Die KI übernimmt die Arbeit
+Lerne auf deine Art
+Teste dein Wissen
+Behalte deinen Fortschritt im Blick
+Dein Lernstoff an einem Ort
 ```
 
 ## App-Datenschutz
@@ -241,7 +227,7 @@ Nutzer können ihr Konto im Profil löschen. Die Löschung ist sofortig und endg
 - [ ] Preis und Verfügbarkeit setzen.
 - [ ] In-App-Käufe/Abos in App Store Connect anlegen.
 - [ ] RevenueCat Offerings mit den Store-Produkten verknüpfen.
-- [ ] Production- oder TestFlight-Build hochladen und in Version 1.0 auswählen.
+- [ ] Production- oder TestFlight-Build hochladen und für die neue Version auswählen.
 - [ ] Reviewer-Demo-Konto eintragen.
 - [ ] Review Notes mit Build-Nummer und bekannten Einschränkungen finalisieren.
 - [ ] TestFlight-Smoke auf echtem iPhone bestehen.
@@ -249,8 +235,8 @@ Nutzer können ihr Konto im Profil löschen. Die Löschung ist sofortig und endg
 ## Quellen
 
 - Apple App Store Connect: Screenshot-Spezifikationen
-  `https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications`
+  `https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/`
 - Apple App Store Connect: App Previews und Screenshots hochladen
   `https://developer.apple.com/help/app-store-connect/manage-app-information/upload-app-previews-and-screenshots`
 - Apple App Store Connect: Platform Version Information
-  `https://developer.apple.com/help/app-store-connect/reference/platform-version-information`
+  `https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/`

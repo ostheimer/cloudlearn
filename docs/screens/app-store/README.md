@@ -1,83 +1,45 @@
-# App-Store-Screenshots
+# clearn im deutschen App Store
 
-Stand: 2026-05-06
+Stand 13.12.2026 · [Auftrag #772](https://github.com/ostheimer/cloudlearn/issues/772#issuecomment-7670470537) · [Texte zum Kopieren](../../runbooks/app-store-connect-fill-in.md)
 
-## Ziel
+Nur die sechs PNGs aus [ios/de-DE](ios/de-DE/) für das große iPhone verwenden.
+Die [Übersicht](uebersicht.png) dient zur Sichtprüfung. Das Paket ist für
+die nächste Version vorbereitet. Vor einer Einreichung gegen den ausgewählten
+Build prüfen. Der laufende Store-Test bleibt unverändert.
 
-Diese Mappe hält den reproduzierbaren Screenshot-Workflow für App Store Connect.
-Die finalen Upload-Bilder werden aus echten App-Screens erzeugt und auf
-`1242 x 2688` gerendert.
+| Datei | Überschrift | Ansicht |
+| --- | --- | --- |
+| [01-foto](ios/de-DE/01-foto.png) | Vom Foto zur Karteikarte | Lernblatt und Karten zum Sonnensystem |
+| [02-vorschau](ios/de-DE/02-vorschau.png) | Die KI übernimmt die Arbeit | Ende der bearbeitbaren Vorschau vor dem Speichern |
+| [03-lernarten](ios/de-DE/03-lernarten.png) | Lerne auf deine Art | Lernarten im Deck |
+| [04-quiz](ios/de-DE/04-quiz.png) | Teste dein Wissen | Multiple Choice mit Auswertung |
+| [05-fortschritt](ios/de-DE/05-fortschritt.png) | Behalte deinen Fortschritt im Blick | Genauigkeit und Wiederholungen in sieben Tagen |
+| [06-bibliothek](ios/de-DE/06-bibliothek.png) | Dein Lernstoff an einem Ort | Fünf aktive und drei archivierte Decks |
 
-## Warum neue Screens nötig sind
+## Herkunft
 
-Die älteren Screens in [docs/screens/screenshots](/docs/screens/screenshots)
-sind echte Simulator-Screens, aber nicht mehr final für den Store:
+Native Aufnahmen mit `simctl io` im lokalen iPhone 17 Pro Max mit iOS 26.5.
+Die Simulator-App und das eingebettete JavaScript beruhen auf
+[1.0, Build 8](https://github.com/ostheimer/cloudlearn/commit/a0fa9e4b5c450fd8f3050a0f34bd0f750a74acf2).
+Es handelt sich um eine lokale Simulator-Kompilierung. Der Testaufbau
+startet die echten React-Native-Ansichten direkt mit lokalen Zuständen.
+Lernblatt, Antworten, Kontostand und Lernverlauf sind Beispieldaten.
+Die Vorschau zeigt ein vorbereitetes Ergebnis ohne Live-KI-Aufruf.
+Die Grenzen entsprechen dem Gratis-Tarif in
+[featureGates.ts](../../../apps/api/src/lib/featureGates.ts).
 
-- Login zeigt nicht den aktuellen OAuth-/Gastmodus-Stand.
-- Paywall enthält noch eine RevenueCat-Konfigurationswarnung.
-- Einige Produktzustände sind für Review/Conversion zu technisch oder zu leer.
-- Die Maße `1206 x 2622` sind nicht direkt die in App Store Connect angezeigten
-  Upload-Größen.
+Für jede Aufnahme einen zusammenhängenden Ausschnitt proportional in
+den Rahmen setzen. Weiße Systemschrift auf der Startbildfarbe #4f46e5.
+Kein Nachzeichnen oder Austauschen von Bedienelementen. Auf echte Umlaute,
+vollständige Texte und freie Sicht ohne Systemdialoge achten.
 
-## Benötigte Rohscreens
+## Prüfen
 
-Lege die finalen Rohscreens hier ab:
+- [Apple-Format](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) je Bild `1320 x 2868`, RGB-PNG ohne Alpha.
+- `pnpm --filter @clearn/mobile store:check` prüft die Felder und die Reihenfolge der Überschriften.
+- `pnpm --filter @clearn/mobile exec vitest run scripts/store.test.mjs` prüft zusätzlich die sechs Bilddateien.
+- Jedes Motiv in Handygröße ansehen. Bei einem neuen Build Funktionen, Preise und Limits erneut abgleichen.
 
-```text
-docs/screens/app-store/raw/de-DE/01-home.png
-docs/screens/app-store/raw/de-DE/02-scan.png
-docs/screens/app-store/raw/de-DE/03-deck.png
-docs/screens/app-store/raw/de-DE/04-learn.png
-docs/screens/app-store/raw/de-DE/05-profile.png
-```
-
-Die Rohscreens sollen aus einem echten TestFlight- oder Release-nahen Build
-kommen. Keine roten Debug-Screens, keine Test-Key-Warnungen, keine leeren
-Scaffold-Zustände.
-
-## Shotlist
-
-1. `01-home.png`: Home mit Tagesziel, Streak und primärer Lernaktion
-2. `02-scan.png`: Scan/Text/PDF-Einstieg ohne kaputte Login- oder Berechtigungszustände
-3. `03-deck.png`: Deck- oder Karten-Ergebnis nach einem erfolgreichen Import
-4. `04-learn.png`: aktive Lernsession mit Karte und Bewertungsaktionen
-5. `05-profile.png`: Profil mit Konto, Datenschutz, Face ID, Support und Abo-Verwaltung
-
-## Erzeugen
-
-```bash
-pnpm --filter @clearn/mobile screenshots:store
-```
-
-Output:
-
-```text
-docs/screens/app-store/ios/de-DE/01-home.png
-docs/screens/app-store/ios/de-DE/02-scan.png
-docs/screens/app-store/ios/de-DE/03-deck.png
-docs/screens/app-store/ios/de-DE/04-learn.png
-docs/screens/app-store/ios/de-DE/05-profile.png
-```
-
-## Draft aus alten Screens
-
-Nur zur Layoutkontrolle, nicht für Upload:
-
-```bash
-pnpm --filter @clearn/mobile screenshots:store -- --legacy-doc-screens --output /tmp/clearn-app-store-draft
-```
-
-## Upload-Regel
-
-- Finalbilder müssen `1242 x 2688` haben.
-- Format: `.png`.
-- Deutsche sichtbare Texte müssen echte Umlaute verwenden.
-- Vor Upload jedes Bild öffnen und prüfen, ob die App-Zustände dem aktuellen
-  Build entsprechen.
-
-## Quellen
-
-- Apple Screenshot-Spezifikationen:
-  `https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications`
-- Apple Upload-Hinweise:
-  `https://developer.apple.com/help/app-store-connect/manage-app-information/upload-app-previews-and-screenshots`
+Das alte Kommando `screenshots:store` erzeugt historische Fünfer-Entwürfe.
+Es schreibt standardmäßig nach `.tmp/app-store-draft/de-DE`. Die Gastbilder unter
+`raw/` und die alten Entwürfe gehören nicht zum Upload.
