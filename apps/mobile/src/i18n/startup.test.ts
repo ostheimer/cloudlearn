@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { dailyGoalLine } from "../lib/dailyGoalLine";
 import { i18n, initializeI18n } from "./index";
 
 const device = vi.hoisted(() => ({ OS: "ios", settings: {} as Record<string, unknown> }));
@@ -47,4 +48,17 @@ it("trennt Lernmodus in der Navigation vom Deck-Titel im Inhalt", () => {
   const view = readFileSync(new URL("../../app/deck-review/[id].tsx", import.meta.url), "utf8");
   expect(view).toContain('title: t("deck.flashcards")');
   expect(view).not.toContain('title: title ?? t("deck.flashcards")');
+});
+
+it("übersetzt Wischhinweise und Zeitraum beim Sprachwechsel", () => {
+  for (const [language, again, known, window] of [
+    ["de", "NOCHMAL", "GEWUSST", "letzte 7 Tage"],
+    ["en", "AGAIN", "KNEW IT", "last 7 days"],
+  ] as const) {
+    initializeI18n(language);
+    expect(dailyGoalLine(30, 28)).toContain(language === "de" ? "Tagesziel" : "Daily goal");
+    expect(i18n.t("study.swipeAgain")).toBe(again);
+    expect(i18n.t("study.swipeKnown")).toBe(known);
+    expect(i18n.t("home.accuracyWindow", { days: 7 })).toBe(window);
+  }
 });

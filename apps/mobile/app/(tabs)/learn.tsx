@@ -1240,7 +1240,7 @@ function AuthenticatedLearnScreen({
                       pointerEvents="none"
                     >
                       <Text style={{ color: "#fff", fontWeight: typography.extrabold, fontSize: 32, letterSpacing: 2 }}>
-                        NOCHMAL
+                        {t("study.swipeAgain")}
                       </Text>
                     </Animated.View>
 
@@ -1261,7 +1261,7 @@ function AuthenticatedLearnScreen({
                       pointerEvents="none"
                     >
                       <Text style={{ color: "#fff", fontWeight: typography.extrabold, fontSize: 32, letterSpacing: 2 }}>
-                        GEWUSST
+                        {t("study.swipeKnown")}
                       </Text>
                     </Animated.View>
 

@@ -929,7 +929,7 @@ export default function HomeScreen() {
                     color: colors.textTertiary,
                   }}
                 >
-                  letzte {accuracyWindowDays} {t("home.days")}
+                  {t("home.accuracyWindow", { days: accuracyWindowDays })}
                 </Text>
                 <View
                   style={{

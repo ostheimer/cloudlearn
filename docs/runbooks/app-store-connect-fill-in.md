@@ -148,7 +148,7 @@ ungefilterten UGC-Flows enthalten sind.
 ### Neu in Version 1.1
 
 ```text
-Vor jedem Scan siehst du, wie viele Lernpunkte er kostet. In der Vorschau kannst du den Deck-Titel ändern und Karten bearbeiten. Nach dem Speichern ist der nächste Scan sofort bereit. Am Ende einer Lernrunde siehst du dein Ergebnis und kannst gezielt die Karten wiederholen, die du noch nicht wusstest. In den iPhone-Einstellungen kannst du für clearn Deutsch oder Englisch wählen.
+Vor jedem Scan siehst du, wie viele Lernpunkte er kostet. In der Vorschau kannst du den Deck-Titel ändern und Karten bearbeiten. Nach dem Speichern ist der nächste Scan sofort bereit. Am Ende einer Lernrunde siehst du dein Ergebnis auf einen Blick. In den iPhone-Einstellungen kannst du für clearn Deutsch oder Englisch wählen.
 ```
 
 Nur im deutschen Entwurf 1.1 eintragen. Werbetext und App-Informationen nur an der eindeutig getrennten Entwurfsressource bearbeiten. Die veröffentlichte 1.0, deren Produktseitentest und die rechtlichen Angaben bleiben unverändert.

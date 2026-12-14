@@ -336,7 +336,7 @@ export default function DemoScreen() {
                           letterSpacing: 2,
                         }}
                       >
-                        NOCHMAL
+                        {t("study.swipeAgain")}
                       </Text>
                     </Animated.View>
 
@@ -366,7 +366,7 @@ export default function DemoScreen() {
                           letterSpacing: 2,
                         }}
                       >
-                        GEWUSST
+                        {t("study.swipeKnown")}
                       </Text>
                     </Animated.View>
 
