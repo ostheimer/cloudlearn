@@ -93,6 +93,7 @@ type PromptState =
 export default function LibraryScreen() {
   const colors = useColors();
   const router = useRouter();
+  const { t } = useTranslation();
   const userId = useSessionStore((state) => state.userId);
 
   if (!userId) {
@@ -100,8 +101,8 @@ export default function LibraryScreen() {
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
         <View style={{ flex: 1, justifyContent: "center", padding: spacing.xl }}>
           <AuthPromptCard
-            title="Decks brauchen ein Konto"
-            body="Decks und Ordner werden an dein Konto gebunden, damit wir sie sicher speichern und auf mehreren Geräten synchronisieren können."
+            title={t("library.guestTitle")}
+            body={t("library.guestBody")}
             onPress={() => router.push("/auth")}
           />
         </View>
@@ -115,7 +116,7 @@ export default function LibraryScreen() {
 function AuthenticatedLibraryScreen({ userId }: { userId: string }) {
   const colors = useColors();
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const [activeTab, setActiveTab] = useState<TabKey>("decks");
   const [query, setQuery] = useState("");
@@ -152,7 +153,7 @@ function AuthenticatedLibraryScreen({ userId }: { userId: string }) {
   // nicht weg und zählt weiter gegen die Grenze. Nur die sichtbaren zu zählen
   // hieße „18 von 20 belegt" zu melden und trotzdem abgelehnt zu werden.
   const usedDeckSlots = decks.length + archivedCount;
-  const deckSlotsLabel = deckSlotsSummary(decksLoading ? null : usedDeckSlots, maxDecks);
+  const deckSlotsLabel = deckSlotsSummary(decksLoading ? null : usedDeckSlots, maxDecks, i18n.language);
   const decksAtLimit = isDeckLimitReached(usedDeckSlots, maxDecks);
 
   // Grenzen einmalig nachladen, falls dieser Tab der erste ist. Über die
@@ -668,7 +669,7 @@ function AuthenticatedLibraryScreen({ userId }: { userId: string }) {
                 {/* Bild-Karten zählen nicht als „Karten" (eigener Modus), dürfen
                     aber nicht verschwinden: sonst meldet ein reines Bilder-Deck
                     „0 Karten" und wirkt kaputt. Gleiche Regel wie im Web. */}
-                {buildDeckCountLabel(deck.cardCount, deck.imageCardCount) ?? t("library.noCards")}
+                {buildDeckCountLabel(deck.cardCount, deck.imageCardCount, null, i18n.language) ?? t("library.noCards")}
               </Text>
             )}
           </View>
@@ -690,7 +691,7 @@ function AuthenticatedLibraryScreen({ userId }: { userId: string }) {
                   color: colors.primary,
                 }}
               >
-                {dueByDeck[deck.id]} fällig
+                {dueByDeck[deck.id]} {t("library.dueLabel")}
               </Text>
             </View>
           )}
@@ -718,7 +719,7 @@ function AuthenticatedLibraryScreen({ userId }: { userId: string }) {
         </View>
       )}
       <Text style={{ fontSize: typography.xs, color: colors.textTertiary, marginTop: spacing.sm, marginLeft: 26 }}>
-        {new Date(deck.createdAt).toLocaleDateString("de")}
+        {new Date(deck.createdAt).toLocaleDateString(i18n.language)}
       </Text>
     </TouchableOpacity>
   );
@@ -759,7 +760,7 @@ function AuthenticatedLibraryScreen({ userId }: { userId: string }) {
         <ChevronRight size={18} color={colors.textTertiary} />
       </View>
       <Text style={{ fontSize: typography.xs, color: colors.textTertiary, marginTop: spacing.sm, marginLeft: 36 }}>
-        {new Date(folder.createdAt).toLocaleDateString("de")}
+        {new Date(folder.createdAt).toLocaleDateString(i18n.language)}
       </Text>
     </TouchableOpacity>
   );
@@ -824,8 +825,8 @@ function AuthenticatedLibraryScreen({ userId }: { userId: string }) {
           }}
         >
           {cardSearchLoading
-            ? "Karten werden durchsucht…"
-            : `Karten · ${cardResults.length} Treffer`}
+            ? t("library.searching")
+            : t("library.matches", { count: cardResults.length })}
         </Text>
         {cardResults.map((hit) => (
           <TouchableOpacity
@@ -865,7 +866,7 @@ function AuthenticatedLibraryScreen({ userId }: { userId: string }) {
               style={{ fontSize: typography.xs, color: colors.primary, marginTop: 4 }}
               numberOfLines={1}
             >
-              in: {hit.deckTitle}
+              {t("library.inside")} {hit.deckTitle}
             </Text>
           </TouchableOpacity>
         ))}

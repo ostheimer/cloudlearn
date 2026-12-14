@@ -1,3 +1,4 @@
+import { resources } from "../i18n/resources";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +22,8 @@ describe("TargetDeckPickerModal", () => {
   it("bietet ein neues Deck an, solange die Deck-Grenze es erlaubt", () => {
     expect(picker).toContain("canCreateDeck: boolean");
     expect(picker).toContain("onPress={onCreateDeck}");
-    expect(picker).toContain("Neues Deck");
+    expect(picker).toContain('accessibilityLabel={t("library.newDeck")}');
+    expect(resources.de.translation["library.newDeck"]).toBe("Neues Deck");
     expect(scan).toContain("canCreateDeck={!deckLimitReached}");
     expect(scan).toContain("onCreateDeck={() => {");
   });

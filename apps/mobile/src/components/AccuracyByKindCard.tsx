@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { View, Text } from "react-native";
 import { Target } from "lucide-react-native";
 import { useColors, spacing, radius, typography, shadows } from "../theme";
@@ -30,26 +31,26 @@ export type AccuracyByKind = {
 // Aufwärmen getroffen" (Sport-Bild, das die App nirgends erklärt, und es klingt,
 // als wäre Multiple Choice kein richtiges Lernen) und „Aus der Auswahl erkannt"
 // („Auswahl" meint in genau diesen Modi schon die vorgenommenen Karten).
-const ROWS = [
-  {
-    key: "recall" as const,
-    label: "Aus dem Kopf gewusst",
-    // „Üben" (Wackelkandidaten, mode "practice") zählt in dieser Quote mit,
-    // steht aber bewusst nicht dabei: als Kachel gibt es den Modus nirgends,
-    // und im Web existiert er gar nicht (#498, Punkt 5).
-    modes: "Karteikarten · Lückentext · Occlusion",
-  },
-  {
-    key: "recognition" as const,
-    // Plural, weil es auch fürs Zuordnen stimmen muss: dort liegen viele
-    // Kacheln offen, statt vier Antworten zu einer Frage.
-    label: "Aus den Antworten erkannt",
-    modes: "Multiple Choice · Zuordnen",
-  },
-];
-
 export function AccuracyByKindCard({ data }: { data: AccuracyByKind }) {
+  const { t } = useTranslation();
   const colors = useColors();
+  const ROWS = [
+    {
+      key: "recall" as const,
+      label: t("stats.recall"),
+      // „Üben" (Wackelkandidaten, mode "practice") zählt in dieser Quote mit,
+      // steht aber bewusst nicht dabei: als Kachel gibt es den Modus nirgends,
+      // und im Web existiert er gar nicht (#498, Punkt 5).
+      modes: t("stats.recallModes"),
+    },
+    {
+      key: "recognition" as const,
+      // Plural, weil es auch fürs Zuordnen stimmen muss: dort liegen viele
+      // Kacheln offen, statt vier Antworten zu einer Frage.
+      label: t("stats.recognition"),
+      modes: t("stats.recognitionModes"),
+    },
+  ];
 
   // Dieselbe Ampel wie im Web und im Prüfungs-Bereich: unter 60 rot, unter 80
   // gelb, sonst grün. Gefärbt wird nach der rohen Rate, nicht dem gerundeten
@@ -86,7 +87,7 @@ export function AccuracyByKindCard({ data }: { data: AccuracyByKind }) {
             color: colors.text,
           }}
         >
-          Trefferquote genauer
+          {t("stats.breakdown")}
         </Text>
       </View>
 
@@ -98,8 +99,7 @@ export function AccuracyByKindCard({ data }: { data: AccuracyByKind }) {
           marginTop: -spacing.xs,
         }}
       >
-        Die Zahl oben fasst beides zusammen. Getrennt siehst du, was du wirklich
-        aus dem Kopf konntest.
+        {t("stats.breakdownHint")}
       </Text>
 
       <View style={{ gap: spacing.lg }}>
@@ -169,9 +169,9 @@ export function AccuracyByKindCard({ data }: { data: AccuracyByKind }) {
                 {" · "}
                 {has
                   ? `${answers.toLocaleString("de-DE")} ${
-                      answers === 1 ? "Antwort" : "Antworten"
+                      answers === 1 ? t("stats.answer") : t("stats.answers")
                     }`
-                  : "noch nicht gemacht"}
+                  : t("stats.notYet")}
               </Text>
             </View>
           );
@@ -179,7 +179,7 @@ export function AccuracyByKindCard({ data }: { data: AccuracyByKind }) {
       </View>
 
       <Text style={{ fontSize: typography.xs, color: colors.textTertiary }}>
-        Prüfungen zählen hier nicht mit — die haben ihren eigenen Bereich.
+        {t("stats.separate")}
       </Text>
     </View>
   );

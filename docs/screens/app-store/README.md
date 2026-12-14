@@ -1,15 +1,15 @@
 # clearn im deutschen App Store
 
-Stand 13.12.2026 · [Auftrag #772](https://github.com/ostheimer/cloudlearn/issues/772#issuecomment-7670470537) · [Texte zum Kopieren](../../runbooks/app-store-connect-fill-in.md)
+Stand 14.12.2026 · [Auftrag #772](https://github.com/ostheimer/cloudlearn/issues/772#issuecomment-7703376488) · [Texte zum Kopieren](../../runbooks/app-store-connect-fill-in.md)
 
 Nur die sechs PNGs aus [ios/de-DE](ios/de-DE/) für das große iPhone verwenden.
 Die [Übersicht](uebersicht.png) dient zur Sichtprüfung. Das Paket ist für
-die nächste Version vorbereitet. Vor einer Einreichung gegen den ausgewählten
+iOS 1.1 vorbereitet. Vor einer Einreichung gegen den ausgewählten
 Build prüfen. Der laufende Store-Test bleibt unverändert.
 
 | Datei | Überschrift | Ansicht |
 | --- | --- | --- |
-| [01-foto](ios/de-DE/01-foto.png) | Vom Foto zur Karteikarte | Lernblatt und Karten zum Sonnensystem |
+| [01-foto](ios/de-DE/01-foto.png) | Vom Foto zur Karteikarte | Lernblatt, bearbeitbarer Deck-Titel und Karten zum Sonnensystem |
 | [02-vorschau](ios/de-DE/02-vorschau.png) | Die KI übernimmt die Arbeit | Ende der bearbeitbaren Vorschau vor dem Speichern |
 | [03-lernarten](ios/de-DE/03-lernarten.png) | Lerne auf deine Art | Lernarten im Deck |
 | [04-quiz](ios/de-DE/04-quiz.png) | Teste dein Wissen | Multiple Choice mit Auswertung |
@@ -19,8 +19,9 @@ Build prüfen. Der laufende Store-Test bleibt unverändert.
 ## Herkunft
 
 Native Aufnahmen mit `simctl io` im lokalen iPhone 17 Pro Max mit iOS 26.5.
-Die Simulator-App und das eingebettete JavaScript beruhen auf
-[1.0, Build 8](https://github.com/ostheimer/cloudlearn/commit/a0fa9e4b5c450fd8f3050a0f34bd0f750a74acf2).
+App-Version 1.1 mit deutschem Sprachwunsch, Release-Konfiguration und lokalen
+[Testdaten](../../qa/ios-1.1.md). Die Aufnahmen ersetzen die Serie aus 1.0 Build 8,
+unter anderem wegen des neuen Felds für den Deck-Titel.
 Es handelt sich um eine lokale Simulator-Kompilierung. Der Testaufbau
 startet die echten React-Native-Ansichten direkt mit lokalen Zuständen.
 Lernblatt, Antworten, Kontostand und Lernverlauf sind Beispieldaten.

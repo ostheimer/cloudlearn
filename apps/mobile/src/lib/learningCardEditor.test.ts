@@ -1,3 +1,4 @@
+import { resources } from "../i18n/resources";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -44,9 +45,12 @@ for (const rel of EDITOR_SCREENS) {
     });
 
     it("benennt Stift und Stern für die Sprachausgabe", () => {
-      expect(source).toContain('accessibilityLabel="Karte bearbeiten"');
-      expect(source).toContain('"Markierung entfernen"');
-      expect(source).toContain('"Karte markieren"');
+      expect(source).toContain('accessibilityLabel={t("review.editCard")}');
+      expect(resources.de.translation["review.editCard"]).toBe("Karte bearbeiten");
+      expect(source).toContain('t("review.removeStar")');
+      expect(resources.de.translation["review.removeStar"]).toBe("Markierung entfernen");
+      expect(source).toContain('t("review.starCard")');
+      expect(resources.de.translation["review.starCard"]).toBe("Karte markieren");
     });
   });
 }

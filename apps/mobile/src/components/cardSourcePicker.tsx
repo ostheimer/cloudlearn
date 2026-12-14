@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Text, TouchableOpacity, View } from "react-native";
 import { useColors, spacing, radius, typography, shadows } from "../theme";
 
@@ -65,20 +66,21 @@ export function CardSourcePicker({
   wobblyCount,
   dueCount,
 }: CardSourcePickerProps) {
+  const { t } = useTranslation();
   const colors = useColors();
 
   const rows: { key: CardSource; label: string; count: number; disabled: boolean }[] = [
-    { key: "due", label: "Nur fällige", count: dueCount, disabled: dueCount === 0 },
-    { key: "all", label: "Alle Karten", count: allCount, disabled: allCount === 0 },
+    { key: "due", label: t("source.due"), count: dueCount, disabled: dueCount === 0 },
+    { key: "all", label: t("source.all"), count: allCount, disabled: allCount === 0 },
     {
       key: "starred",
-      label: "Nur markierte",
+      label: t("source.starred"),
       count: starredCount,
       disabled: starredCount === 0,
     },
     {
       key: "wobbly",
-      label: "Nur Wackelkandidaten",
+      label: t("source.difficult"),
       count: wobblyCount,
       disabled: wobblyCount === 0,
     },
@@ -103,7 +105,7 @@ export function CardSourcePicker({
           marginBottom: spacing.xs,
         }}
       >
-        Kartenquelle
+        {t("source.label")}
       </Text>
 
       {rows.map((row) => {

@@ -63,7 +63,8 @@ export const DECK_LIMIT_LABEL = "Deck-Grenze erreicht";
  * ein bestehendes Deck gewählt werden. An der Deck-Grenze ist nur der Weg
  * „Neues Deck" zu — der Hinweis nennt deshalb beide Auswege.
  */
-export function deckLimitMessage(deckCount: number, maxDecks: number): string {
+export function deckLimitMessage(deckCount: number, maxDecks: number, language = "de"): string {
+  if (language === "en") return `You’re using ${deckCount} of ${maxDecks} decks. Save cards to an existing deck or delete a deck to make room.`;
   return (
     `${deckCount} von ${maxDecks} Decks sind belegt. ` +
     "Neue Decks gehen erst wieder nach dem Löschen — " +
@@ -81,9 +82,10 @@ export function deckLimitMessage(deckCount: number, maxDecks: number): string {
  * genau wie eine unbekannte Grenze (`freeSlots === null`, #603).
  * Wortgleich mit `deckOverflowWarning` in apps/web/src/lib/import-limits.ts.
  */
-export function deckOverflowWarning(freeSlots: number | null, cardCount: number): string | null {
+export function deckOverflowWarning(freeSlots: number | null, cardCount: number, language = "de"): string | null {
   if (freeSlots === null || freeSlots <= 0) return null;
   if (cardCount <= freeSlots) return null;
+  if (language === "en") return `Only ${freeSlots} of ${cardCount} cards will fit. Cards will be selected evenly across your material. Save anyway?`;
   return (
     `Von deinen ${cardCount} Karten passen nur noch ${freeSlots} in dieses Deck — ` +
     "der Rest wird beim Speichern gleichmäßig über den ganzen Stoff weggelassen. " +
@@ -106,9 +108,11 @@ export function deckOverflowWarning(freeSlots: number | null, cardCount: number)
  */
 export function deckSlotsSummary(
   deckCount: number | null,
-  maxDecks: number | null
+  maxDecks: number | null,
+  language = "de"
 ): string | null {
   if (deckCount === null || typeof maxDecks !== "number") return null;
+  if (language === "en") return `${deckCount} of ${maxDecks} decks used`;
   return `${deckCount} von ${maxDecks} Decks belegt`;
 }
 
@@ -134,9 +138,13 @@ export function deckSlotsHint(freeSlots: number | null, language = "de"): string
  * Ehrliche Rückmeldung, wenn nicht alles gepasst hat:
  * „160 Karten erkannt, 12 gespeichert — Deck voll."
  */
-export function savedSummary(generatedCount: number, savedCount: number): string {
+export function savedSummary(generatedCount: number, savedCount: number, language = "de"): string {
+  if (language === "en") {
+    if (savedCount < generatedCount) return `${generatedCount} cards detected, ${savedCount} saved — deck full.`;
+    return savedCount === 1 ? "1 card saved." : `${savedCount} cards saved.`;
+  }
   if (savedCount >= generatedCount) {
-    return `${savedCount} Karten gespeichert.`;
+    return savedCount === 1 ? "1 Karte gespeichert." : `${savedCount} Karten gespeichert.`;
   }
   return `${generatedCount} Karten erkannt, ${savedCount} gespeichert — Deck voll.`;
 }

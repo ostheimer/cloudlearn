@@ -318,7 +318,7 @@ export default function ProfileScreen() {
     if (value) {
       const granted = await requestNotificationPermissions();
       if (!granted) {
-        Alert.alert("Berechtigung benötigt", "Bitte erlaube Benachrichtigungen in den Einstellungen.");
+        Alert.alert(t("profile.permission"), t("profile.notifications"));
         return;
       }
       await scheduleDailyReminder(reminderHour, 0);
@@ -341,20 +341,20 @@ export default function ProfileScreen() {
         if (reminderEnabled) await scheduleDailyReminder(h, 0);
       },
     }));
-    Alert.alert("Erinnerungszeit", "Wann möchtest du erinnert werden?", [
+    Alert.alert(t("profile.time"), t("profile.when"), [
       ...options,
-      { text: "Abbrechen", style: "cancel" },
+      { text: t("deck.cancel"), style: "cancel" },
     ]);
   };
 
   const toggleBiometricLock = async (value: boolean) => {
     if (isGuest) {
       Alert.alert(
-        "Login erforderlich",
-        "Melde dich an, damit clearn deine App danach lokal mit Face ID schützen kann.",
+        t("profile.login"),
+        t("profile.biometricLogin"),
         [
-          { text: "Abbrechen", style: "cancel" },
-          { text: "Anmelden", onPress: () => router.push("/auth") },
+          { text: t("deck.cancel"), style: "cancel" },
+          { text: t("loginButton"), onPress: () => router.push("/auth") },
         ]
       );
       return;
@@ -383,7 +383,7 @@ export default function ProfileScreen() {
   };
 
   const tierLabel = isGuest
-    ? "Gast"
+    ? t("profile.guest")
     : tier === "free"
       ? "Free"
       : tier === "pro"
@@ -430,9 +430,9 @@ export default function ProfileScreen() {
               <Text style={{
                 fontSize: typography.xs, color: c.textTertiary, textTransform: "uppercase",
                 fontWeight: typography.semibold, letterSpacing: 0.5,
-              }}>{isGuest ? "Status" : "E-Mail"}</Text>
+              }}>{isGuest ? "Status" : t("emailLabel")}</Text>
               <Text style={{ fontSize: typography.base, fontWeight: typography.medium, color: c.text, marginTop: 2 }}>
-                {email ?? "Gastmodus"}
+                {email ?? t("profile.guestMode")}
               </Text>
             </View>
             {/* E-Mail-Adresse ändern (#614). Bis hierher klebte das Konto an der
@@ -471,7 +471,7 @@ export default function ProfileScreen() {
               <Text style={{
                 fontSize: typography.xs, color: c.textTertiary, textTransform: "uppercase",
                 fontWeight: typography.semibold, letterSpacing: 0.5,
-              }}>Abo-Stufe</Text>
+              }}>{t("profile.plan")}</Text>
               <Text style={{ fontSize: typography.base, fontWeight: typography.semibold, color: c.text, marginTop: 2 }}>
                 {tierLabel}
               </Text>
@@ -512,7 +512,7 @@ export default function ProfileScreen() {
                   }}
                 >
                   <Text style={{ color: c.primary, fontSize: typography.sm, fontWeight: typography.semibold }}>
-                    Anmelden oder registrieren
+                    {t("home.signIn")}
                   </Text>
                 </TouchableOpacity>
               ) : isFreeTier ? (
@@ -756,14 +756,14 @@ export default function ProfileScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: typography.base, fontWeight: typography.semibold, color: c.text }}>
-                Design
+                {t("profile.design")}
               </Text>
               <Text style={{ fontSize: typography.xs, color: c.textTertiary, marginTop: 2 }}>
                 {isSystemMode
-                  ? `Folgt System (${isDark ? "Dunkel" : "Hell"})`
+                  ? t("profile.autoTheme", { mode: isDark ? t("profile.dark") : t("profile.light") })
                   : isDark
-                    ? "Dunkel manuell gewählt"
-                    : "Hell manuell gewählt"}
+                    ? t("profile.darkSelected")
+                    : t("profile.lightSelected")}
               </Text>
             </View>
           </View>
@@ -796,7 +796,7 @@ export default function ProfileScreen() {
               }}
             >
               <Text style={{ color: !isSystemMode && !isDark ? c.textInverse : c.textSecondary, fontWeight: typography.semibold }}>
-                Hell
+                {t("profile.light")}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
@@ -811,7 +811,7 @@ export default function ProfileScreen() {
               }}
             >
               <Text style={{ color: !isSystemMode && isDark ? c.textInverse : c.textSecondary, fontWeight: typography.semibold }}>
-                Dunkel
+                {t("profile.dark")}
               </Text>
             </TouchableOpacity>
           </View>
@@ -833,13 +833,13 @@ export default function ProfileScreen() {
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: typography.base, fontWeight: typography.semibold, color: c.text }}>
-                  Mit {biometricLabel} entsperren
+                  {t("profile.unlock", { method: biometricLabel })}
                 </Text>
                 <Text style={{ fontSize: typography.xs, color: c.textTertiary, marginTop: 2 }}>
                   {isGuest
-                    ? "Nach dem Login kannst du clearn lokal schützen."
+                    ? t("profile.lockHint")
                     : biometricCanUse
-                      ? "Sperrt clearn beim Öffnen und nach App-Wechseln. Deine Session bleibt sicher auf dem Gerät."
+                      ? t("profile.lockBody")
                       : biometricHasHardware
                         ? `${biometricLabel} ist noch nicht in iOS eingerichtet.`
                         : `${biometricLabel} ist auf diesem Gerät nicht verfügbar.`}
@@ -874,10 +874,10 @@ export default function ProfileScreen() {
               </View>
               <View>
                 <Text style={{ fontSize: typography.base, fontWeight: typography.semibold, color: c.text }}>
-                  Tägliche Erinnerung
+                  {t("profile.reminder")}
                 </Text>
                 <Text style={{ fontSize: typography.xs, color: c.textTertiary, marginTop: 2 }}>
-                  Erinnert dich ans Lernen
+                  {t("profile.reminderBody")}
                 </Text>
               </View>
             </View>
@@ -902,7 +902,7 @@ export default function ProfileScreen() {
                     <Clock size={18} color={c.textSecondary} />
                   </View>
                   <Text style={{ fontSize: typography.base, color: c.text, fontWeight: typography.medium }}>
-                    Uhrzeit
+                    {t("profile.hour")}
                   </Text>
                 </View>
                 <Text style={{ fontSize: typography.base, color: c.primary, fontWeight: typography.bold }}>
@@ -968,9 +968,7 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         )}
 
-        {/* Language switcher intentionally hidden: many screens are still
-            hard-wired German (#213), so an English toggle would only deliver
-            a half-translated app. Bring it back once i18n is complete. */}
+        {/* iOS verwaltet die App-Sprache in den Systemeinstellungen. */}
 
         {/* Geräte-Übersicht (#614), NUR Anzeige — Laras Abgrenzung. Überschrift
             und Nachsatz nennen die Grenze ausdrücklich: Die Liste kommt aus den
@@ -1199,7 +1197,7 @@ export default function ProfileScreen() {
         visible={mailEditVisible}
         title={t("profile.changeEmailTitle")}
         label={t("profile.changeEmailLabel")}
-        placeholder="neue@adresse.de"
+        placeholder={t("profile.newEmail")}
         confirmLabel={t("profile.changeEmailSubmit")}
         icon={Mail}
         onCancel={() => setMailEditVisible(false)}

@@ -20,6 +20,12 @@ export interface DemoCard {
   subject: string;
 }
 
+export const DEMO_CARDS_EN: readonly DemoCard[] = [
+  { subject: "Biology", front: "What do mitochondria do?", back: "They supply the cell with energy in the form of ATP." },
+  { subject: "History", front: "When did the First World War begin?", back: "1914" },
+  { subject: "German", front: "werden", back: "to become — became, become" },
+];
+
 export const DEMO_CARDS: readonly DemoCard[] = [
   {
     subject: "Biologie",
@@ -48,14 +54,16 @@ export function countKnownDemoRatings(ratings: readonly ReviewRating[]): number 
 }
 
 /** Überschrift der Abschluss-Seite. */
-export function demoResultTitle(known: number, total: number): string {
+export function demoResultTitle(known: number, total: number, language = "de"): string {
+  if (language === "en") return known === 0 ? "Keep practising" : known === total ? "All correct" : "Almost there";
   if (total > 0 && known === total) return "Alles gewusst";
   if (known === 0) return "Noch nichts sicher";
   return "Fast geschafft";
 }
 
 /** Ergebnis-Satz der Abschluss-Seite. */
-export function demoResultBody(known: number, total: number): string {
+export function demoResultBody(known: number, total: number, language = "de"): string {
+  if (language === "en") return `You knew ${known} of ${total} cards. This demo saves nothing. With an account, clearn tracks your progress and shows you each card when you need to review it.`;
   const gezaehlt =
     total === 1 ? `1 Karte, davon ${known} gewusst` : `${total} Karten, davon ${known} gewusst`;
   return `${gezaehlt}. Zum Ausprobieren wird nichts davon gespeichert — mit einem Konto merkt sich clearn deinen Fortschritt und zeigt dir jede Karte genau dann wieder, wenn du sie brauchst.`;

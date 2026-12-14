@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Text, TouchableOpacity, View } from "react-native";
 import { radius, shadows, spacing, typography, useColors } from "../theme";
 
@@ -11,9 +12,10 @@ interface AuthPromptCardProps {
 export function AuthPromptCard({
   title,
   body,
-  ctaLabel = "Anmelden oder registrieren",
+  ctaLabel,
   onPress,
 }: AuthPromptCardProps) {
+  const { t } = useTranslation();
   const colors = useColors();
 
   return (
@@ -66,7 +68,7 @@ export function AuthPromptCard({
             fontWeight: typography.bold,
           }}
         >
-          {ctaLabel}
+          {ctaLabel ?? t("home.signIn")}
         </Text>
       </TouchableOpacity>
     </View>

@@ -1,3 +1,4 @@
+import { resources } from "../i18n/resources";
 import React from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -9,7 +10,7 @@ vi.mock("react-native", () => Object.fromEntries(
 vi.mock("react-native-safe-area-context", () => ({ SafeAreaView: "SafeAreaView" }));
 vi.mock("lucide-react-native", () => ({ X: () => null, Layers: () => null, Plus: () => null, Search: () => null }));
 vi.mock("../theme", () => ({ useColors: () => ({}), spacing: {}, radius: {}, typography: {} }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ i18n: { language: "de" }, t: (key: string) => key }) }));
+vi.mock("react-i18next", () => ({ useTranslation: () => ({ i18n: { language: "de" }, t: (key: keyof typeof resources.de.translation) => resources.de.translation[key] ?? key }) }));
 import TargetDeckPickerModal from "./TargetDeckPickerModal";
 
 let renderer: ReactTestRenderer;

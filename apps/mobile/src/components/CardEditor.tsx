@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import {
   Alert,
@@ -44,6 +45,7 @@ export default function CardEditor({
   onCancel: () => void;
 }) {
   const colors = useColors();
+  const { t, i18n } = useTranslation();
   const [front, setFront] = useState("");
   const [back, setBack] = useState("");
   const [difficulty, setDifficulty] = useState("medium");
@@ -77,11 +79,11 @@ export default function CardEditor({
       onCancel();
       return;
     }
-    Alert.alert("Änderungen verwerfen?", "Dein eingetippter Text geht sonst verloren.", [
+    Alert.alert(t("editor.discard"), t("editor.loss"), [
       // „Weiter bearbeiten" ist der cancel-Knopf (betont): Wer aus Versehen
       // rausgeht, kommt am leichtesten zurück zum Text.
-      { text: "Weiter bearbeiten", style: "cancel" },
-      { text: "Verwerfen", style: "destructive", onPress: onCancel },
+      { text: t("editor.keep"), style: "cancel" },
+      { text: t("scan.discard"), style: "destructive", onPress: onCancel },
     ]);
   };
 
@@ -125,7 +127,7 @@ export default function CardEditor({
                   fontSize: typography.base,
                 }}
               >
-                Abbrechen
+                {t("common.cancel")}
               </Text>
             </TouchableOpacity>
             <Text
@@ -135,7 +137,7 @@ export default function CardEditor({
                 color: colors.text,
               }}
             >
-              {card ? "Karte bearbeiten" : "Neue Karte"}
+              {card ? t("review.editCard") : t("editor.new")}
             </Text>
             <TouchableOpacity
               onPress={() =>
@@ -167,7 +169,7 @@ export default function CardEditor({
               >
                 {/* Wie im Web (#571): eine NEUE Karte wird „hinzugefügt", eine
                     bestehende „gespeichert". Vorher hieß beides „Speichern". */}
-                {saving ? "Speichert …" : card ? "Speichern" : "Hinzufügen"}
+                {saving ? t("editor.saving") : card ? t("common.save") : t("editor.add")}
               </Text>
             </TouchableOpacity>
           </View>
@@ -187,7 +189,7 @@ export default function CardEditor({
                   letterSpacing: 0.5,
                 }}
               >
-                Vorderseite (Frage)
+                {t("editor.front")}
               </Text>
               <TextInput
                 value={front}
@@ -221,7 +223,7 @@ export default function CardEditor({
                   letterSpacing: 0.5,
                 }}
               >
-                Rückseite (Antwort)
+                {t("editor.back")}
               </Text>
               <TextInput
                 value={back}
@@ -253,7 +255,7 @@ export default function CardEditor({
                   letterSpacing: 0.5,
                 }}
               >
-                Schwierigkeit
+                {t("editor.difficulty")}
               </Text>
               <View style={{ flexDirection: "row", gap: spacing.sm }}>
                 {(["easy", "medium", "hard"] as const).map((d) => {
@@ -264,7 +266,7 @@ export default function CardEditor({
                     medium: { color: colors.warning, bg: colors.warningLight },
                     hard: { color: colors.error, bg: colors.errorLight },
                   };
-                  const label = difficultyLabel(d);
+                  const label = difficultyLabel(d, i18n.language);
                   const { color, bg } = tone[d];
                   return (
                     <TouchableOpacity

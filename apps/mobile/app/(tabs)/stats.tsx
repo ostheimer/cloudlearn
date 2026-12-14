@@ -50,20 +50,19 @@ const WEEKDAYS = [
 ] as const;
 
 /** "Montag, 07.07." — weekday computed at UTC noon to dodge timezone edges. */
-function dayTitle(iso: string): string {
+function dayTitle(iso: string, language: string): string {
   const nums = iso.split("-").map(Number);
   const [y, m, d] = nums;
   if (nums.length < 3 || nums.some((p) => Number.isNaN(p))) return shortDate(iso);
   const date = new Date(Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1, 12));
+  if (language === "en") return date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" });
   return `${WEEKDAYS[date.getUTCDay()] ?? ""}, ${shortDate(iso)}`;
 }
 
 export default function StatsScreen() {
   const colors = useColors();
   const router = useRouter();
-  // Vorerst nur für Überschrift und Untertitel (#571) — der Rest dieses
-  // Bildschirms steht noch fest auf Deutsch im Code.
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   // Startet auf 7 (dem Free-Fenster), obwohl die erste Anfrage 30 verlangt:
   // Free — der Normalfall — sieht so nie einen springenden Chip; bei Pro
@@ -387,7 +386,7 @@ export default function StatsScreen() {
             fill={colors.textTertiary}
             textAnchor="start"
           >
-            {`max ${maxCount} ${maxCount === 1 ? "Karte" : "Karten"}`}
+            {`max ${maxCount} ${maxCount === 1 ? t("library.card") : t("library.cards")}`}
           </SvgText>
           {/* X-axis labels: every 5th day when dense (30 Tage), else every
               day gets its label ("07.", "08.", …) — the 7-day view. */}
@@ -440,8 +439,8 @@ export default function StatsScreen() {
                 setSelectedDate((current) => (current === d.date ? null : d.date))
               }
               accessibilityRole="button"
-              accessibilityLabel={`${dayTitle(d.date)}: ${d.count} ${
-                d.count === 1 ? "Karte" : "Karten"
+              accessibilityLabel={`${dayTitle(d.date, i18n.language)}: ${d.count} ${
+                d.count === 1 ? t("library.card") : t("library.cards")
               }`}
             />
           ))}
@@ -516,7 +515,7 @@ export default function StatsScreen() {
                 activeOpacity={0.8}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
-                accessibilityLabel={locked ? "30 Tage — mit Pro" : `${days} Tage`}
+                accessibilityLabel={locked ? t("stats.proRange") : `${days} ${t("home.days")}`}
                 style={{
                   flex: 1,
                   flexDirection: "row",
@@ -535,7 +534,7 @@ export default function StatsScreen() {
                     color: active ? "#fff" : colors.textSecondary,
                   }}
                 >
-                  {days} Tage
+                  {days} {t("home.days")}
                 </Text>
                 {locked && <Lock size={13} color={colors.textSecondary} />}
               </TouchableOpacity>
@@ -550,7 +549,7 @@ export default function StatsScreen() {
               textAlign: "right",
             }}
           >
-            Den 30-Tage-Rückblick gibt es mit Pro.
+            {t("stats.proHint")}
           </Text>
         )}
 
@@ -570,10 +569,10 @@ export default function StatsScreen() {
                 marginBottom: spacing.xs,
               }}
             >
-              Konnte deine Statistik nicht laden.
+              {t("stats.error")}
             </Text>
             <Text style={{ color: colors.textSecondary, fontSize: typography.sm }}>
-              Bitte versuche es später noch einmal.
+              {t("stats.retryHint")}
             </Text>
           </View>
         ) : stats ? (
@@ -592,8 +591,7 @@ export default function StatsScreen() {
                 }}
               >
                 <Text style={{ color: colors.error, fontSize: typography.sm }}>
-                  Aktualisieren fehlgeschlagen — es werden die letzten Daten
-                  angezeigt.
+                  {t("stats.stale")}
                 </Text>
               </View>
             ) : null}
@@ -608,7 +606,7 @@ export default function StatsScreen() {
                 }}
               >
                 <TrendingUp size={18} color={colors.primary} />
-                <Text style={cardTitleStyle}>Genauigkeit</Text>
+                <Text style={cardTitleStyle}>{t("home.accuracy")}</Text>
               </View>
 
               {windowCount > 0 ? (
@@ -633,7 +631,7 @@ export default function StatsScreen() {
                           color: colors.text,
                         }}
                       >
-                        richtig beantwortet
+                        {t("stats.correct")}
                       </Text>
                       <Text
                         style={{
@@ -641,8 +639,7 @@ export default function StatsScreen() {
                           color: colors.textSecondary,
                         }}
                       >
-                        bei {windowCount.toLocaleString("de-DE")} Antworten in
-                        den letzten {rangeDays} Tagen
+                        {t("stats.window", { total: windowCount.toLocaleString(i18n.language), days: rangeDays })}
                       </Text>
                     </View>
                   </View>
@@ -661,7 +658,7 @@ export default function StatsScreen() {
                           color: colors.textTertiary,
                         }}
                       >
-                        Verlauf — letzte {rangeDays} Tage
+                        {t("stats.trend")} {rangeDays} {t("home.days")}
                       </Text>
                       <AccuracyTrendChart
                         data={accData}
@@ -683,7 +680,7 @@ export default function StatsScreen() {
                           color: colors.textSecondary,
                         }}
                       >
-                        Verlauf erscheint ab 2 Lern-Tagen
+                        {t("stats.moreDays")}
                       </Text>
                     </View>
                   )}
@@ -691,8 +688,8 @@ export default function StatsScreen() {
               ) : (
                 emptyStateText(
                   reviewsTotal > 0
-                    ? `Keine Antworten in den letzten ${rangeDays} Tagen.`
-                    : "Noch keine Antworten — leg los!"
+                    ? t("stats.emptyWindow", { days: rangeDays })
+                    : t("stats.empty")
                 )
               )}
             </View>
@@ -713,7 +710,7 @@ export default function StatsScreen() {
                 }}
               >
                 <CheckCircle2 size={18} color={colors.primary} />
-                <Text style={cardTitleStyle}>Karten pro Tag</Text>
+                <Text style={cardTitleStyle}>{t("stats.perDay")}</Text>
               </View>
               {hasBarChart ? (
                 <>
@@ -723,7 +720,7 @@ export default function StatsScreen() {
                       color: colors.textTertiary,
                     }}
                   >
-                    Tippe auf einen Balken für Details.
+                    {t("stats.barHint")}
                   </Text>
                   <ResponsiveChart render={renderBarChart} />
                   {selectedDay ? (
@@ -744,7 +741,7 @@ export default function StatsScreen() {
                           color: colors.text,
                         }}
                       >
-                        {dayTitle(selectedDay.date)}
+                        {dayTitle(selectedDay.date, i18n.language)}
                       </Text>
                       <View
                         style={{
@@ -761,8 +758,8 @@ export default function StatsScreen() {
                           }}
                         >
                           {selectedDay.count === 1
-                            ? "1 Karte"
-                            : `${selectedDay.count} Karten`}
+                            ? t("stats.one")
+                            : `${selectedDay.count} ${t("library.cards")}`}
                         </Text>
                         {typeof selectedAccuracy === "number" ? (
                           <Text
@@ -771,7 +768,7 @@ export default function StatsScreen() {
                               color: colors.textSecondary,
                             }}
                           >
-                            {Math.round(selectedAccuracy * 100)}% richtig
+                            {Math.round(selectedAccuracy * 100)}{t("stats.pct")}
                           </Text>
                         ) : null}
                         {selectedMinutes >= 1 ? (
@@ -781,7 +778,7 @@ export default function StatsScreen() {
                               color: colors.textSecondary,
                             }}
                           >
-                            {selectedMinutes} min gelernt
+                            {selectedMinutes} {t("stats.minutes")}
                           </Text>
                         ) : null}
                       </View>
@@ -791,8 +788,8 @@ export default function StatsScreen() {
               ) : (
                 emptyStateText(
                   reviewsTotal > 0
-                    ? `Keine Wiederholungen in den letzten ${rangeDays} Tagen.`
-                    : "Noch keine Wiederholungen. Lerne los, dann füllt sich dieser Verlauf."
+                    ? t("stats.emptyReviews", { days: rangeDays })
+                    : t("stats.noReviews")
                 )
               )}
             </Pressable>
@@ -835,7 +832,7 @@ export default function StatsScreen() {
             }}
           >
             <Layers size={18} color={colors.primary} />
-            <Text style={cardTitleStyle}>Deck-Vergleich</Text>
+            <Text style={cardTitleStyle}>{t("stats.compare")}</Text>
             {proLocked && (
               <View
                 style={{
@@ -862,7 +859,7 @@ export default function StatsScreen() {
             )}
           </View>
           <Text style={{ fontSize: typography.xs, color: colors.textTertiary }}>
-            Genauigkeit der letzten 30 Tage — schwächstes Deck zuerst.
+            {t("stats.comparison")}
           </Text>
 
           {proLocked ? (
@@ -879,7 +876,7 @@ export default function StatsScreen() {
                 />
               ))}
               <Text style={{ fontSize: typography.sm, color: colors.textSecondary }}>
-                Sieh pro Deck, wo du am schwächsten bist — den Deck-Vergleich gibt es mit Pro.
+                {t("stats.compareHint")}
               </Text>
               <TouchableOpacity
                 onPress={() => router.push("/paywall")}
@@ -900,7 +897,7 @@ export default function StatsScreen() {
                     color: "#fff",
                   }}
                 >
-                  Pro freischalten
+                  {t("stats.unlock")}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -913,7 +910,7 @@ export default function StatsScreen() {
           ) : decksError ? (
             <View style={{ gap: spacing.sm, paddingVertical: spacing.sm }}>
               <Text style={{ fontSize: typography.sm, color: colors.textSecondary }}>
-                Konnte die Deck-Liste nicht laden.
+                {t("stats.missing")}
               </Text>
               <TouchableOpacity
                 onPress={loadDeckSummaries}
@@ -933,12 +930,12 @@ export default function StatsScreen() {
                     color: colors.primary,
                   }}
                 >
-                  Erneut versuchen
+                  {t("study.retry")}
                 </Text>
               </TouchableOpacity>
             </View>
           ) : sortedSummaries.length === 0 ? (
-            emptyStateText("Noch keine Decks — leg eins an, dann siehst du hier den Vergleich.")
+            emptyStateText(t("stats.emptyDecks"))
           ) : (
             <View>
               {sortedSummaries.map((deck, i) => {
@@ -956,8 +953,8 @@ export default function StatsScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={
                       hasAnswers
-                        ? `${deck.title}: ${pct} Prozent richtig`
-                        : `${deck.title}: noch keine Antworten`
+                        ? `${deck.title}: ${pct}${t("stats.pct")}`
+                        : `${deck.title}: ${t("stats.noAnswers")}`
                     }
                     style={{
                       flexDirection: "row",
@@ -1004,7 +1001,7 @@ export default function StatsScreen() {
                             color: colors.textTertiary,
                           }}
                         >
-                          noch keine Antworten
+                          {t("stats.noAnswers")}
                         </Text>
                       )}
                     </View>

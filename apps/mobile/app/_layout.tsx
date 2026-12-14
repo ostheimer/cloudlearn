@@ -6,7 +6,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { DarkTheme, DefaultTheme, ThemeProvider } from "@react-navigation/native";
-import { initializeI18n } from "../src/i18n";
+import { i18n, initializeI18n } from "../src/i18n";
 import { useSessionStore } from "../src/store/sessionStore";
 import { useUsageStore } from "../src/store/usageStore";
 import { supabase } from "../src/lib/supabase";
@@ -42,7 +42,7 @@ import { useBiometricLockStore } from "../src/features/security/biometricLockSto
 import { MilestoneHost } from "../src/features/milestones/MilestoneHost";
 import { initCrashReporting, wrapRootLayout } from "../src/lib/crashReporting";
 
-initializeI18n("de");
+initializeI18n();
 initCrashReporting();
 
 const MINIMUM_SPLASH_DURATION_MS = 900;
@@ -539,7 +539,7 @@ function RootLayout() {
               name="quiz"
               options={{
                 headerShown: true,
-                headerBackTitle: "Zurück",
+                headerBackTitle: i18n.t("study.back"),
                 headerTintColor,
                 headerStyle,
               }}
@@ -548,7 +548,7 @@ function RootLayout() {
               name="match"
               options={{
                 headerShown: true,
-                headerBackTitle: "Zurück",
+                headerBackTitle: i18n.t("study.back"),
                 headerTintColor,
                 headerStyle,
               }}
@@ -557,7 +557,7 @@ function RootLayout() {
               name="cloze"
               options={{
                 headerShown: true,
-                headerBackTitle: "Zurück",
+                headerBackTitle: i18n.t("study.back"),
                 headerTintColor,
                 headerStyle,
               }}
@@ -566,7 +566,7 @@ function RootLayout() {
               name="test"
               options={{
                 headerShown: true,
-                headerBackTitle: "Zurück",
+                headerBackTitle: i18n.t("study.back"),
                 headerTintColor,
                 headerStyle,
               }}
@@ -575,7 +575,7 @@ function RootLayout() {
               name="occlusion"
               options={{
                 headerShown: true,
-                headerBackTitle: "Zurück",
+                headerBackTitle: i18n.t("study.back"),
                 headerTintColor,
                 headerStyle,
               }}
@@ -584,7 +584,7 @@ function RootLayout() {
               name="occlusion-editor"
               options={{
                 headerShown: true,
-                headerBackTitle: "Zurück",
+                headerBackTitle: i18n.t("study.back"),
                 headerTintColor,
                 headerStyle,
               }}
@@ -593,7 +593,7 @@ function RootLayout() {
               name="paywall"
               options={{
                 headerShown: true,
-                headerBackTitle: "Zurück",
+                headerBackTitle: i18n.t("study.back"),
                 headerTintColor,
                 headerStyle,
                 // Neutral statt "Upgrade": die Seite sehen auch Pro/Lifetime,

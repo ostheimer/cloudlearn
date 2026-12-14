@@ -1,3 +1,4 @@
+import { resources } from "../i18n/resources";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -69,15 +70,17 @@ describe("mobile deck screen – Ladefehler ist kein leeres Deck", () => {
     expect(errorView).toContain('t("common.retry")');
     expect(errorView).toContain("onPress={retryLoad}");
     // Und ausdrücklich NICHT die Leer-Meldung.
-    expect(errorView).not.toContain("Noch keine Karten");
+    expect(errorView).not.toContain('t("deck.empty")');
   });
 
   it("lässt den echten Leer-Zustand mit seinem erklärenden Satz unangetastet", () => {
     // Wortlaut seit #571 wortgleich zum Web — „Tippe „+ Karte"" ist bewusst
     // weg, der Satz erklärt jetzt, was eine Karte ausmacht.
     const emptyView = source.slice(source.indexOf(") : cards.length === 0 ? ("));
-    expect(emptyView).toContain("Noch keine Karten");
-    expect(emptyView).toContain("Füge deine erste Karte hinzu");
+    expect(emptyView).toContain('t("deck.empty")');
+    expect(emptyView).toContain('t("deck.first")');
+    expect(resources.de.translation["deck.empty"]).toBe("Noch keine Karten");
+    expect(resources.de.translation["deck.first"]).toContain("Füge deine erste Karte hinzu");
   });
 
   it("hält die Lernmodus-Knöpfe weiterhin an cards.length fest", () => {

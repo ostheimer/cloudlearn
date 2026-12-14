@@ -493,17 +493,15 @@ export default function TestScreen() {
    */
   usePreventRemove(phase === "play" && answeredCount > 0 && !sentRef.current, ({ data }) => {
     Alert.alert(
-      "Prüfung beenden?",
-      `Du hast ${answeredCount} von ${questions.length} ${
-        questions.length === 1 ? "Frage" : "Fragen"
-      } beantwortet. Deine bisherigen Antworten werden gespeichert und zählen für Streak, Statistik und Lernplan.`,
+      t("exam.end"),
+      t("exam.progress", { answered: answeredCount, total: questions.length }),
       [
         // „Weiter machen" ist der cancel-Knopf (wird fett/betont dargestellt):
         // Wer die Prüfung aus Versehen verlässt, kommt am leichtesten zurück.
         // „Beenden" ist destructive → roter Text.
-        { text: "Weiter machen", style: "cancel" },
+        { text: t("exam.keep"), style: "cancel" },
         {
-          text: "Beenden und speichern",
+          text: t("exam.finish"),
           style: "destructive",
           onPress: () => {
             finish("answered");
@@ -569,7 +567,7 @@ export default function TestScreen() {
   const practiceWrongCards = () => {
     if (wrongPracticeCards.length === 0) return;
     startReview(wrongPracticeCards);
-    router.push(`/practice?title=${encodeURIComponent(deckTitle ?? "Falsche Antworten")}`);
+    router.push(`/practice?title=${encodeURIComponent(deckTitle ?? t("exam.wrong"))}`);
   };
 
   // Persist the latest percentage (updates when an answer is overridden). Eine
@@ -608,7 +606,7 @@ export default function TestScreen() {
     <Stack.Screen
       options={{
         title,
-        headerBackTitle: "Zurück",
+        headerBackTitle: t("study.back"),
         headerTintColor: colors.primary,
         headerStyle: { backgroundColor: colors.background },
       }}
@@ -663,7 +661,7 @@ export default function TestScreen() {
         <SafeAreaView style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: colors.background, padding: spacing.xxl }}>
           <HelpCircle size={48} color={colors.textTertiary} />
           <Text style={{ marginTop: spacing.lg, fontSize: typography.lg, color: colors.textSecondary, textAlign: "center" }}>
-            Dieses Deck hat keine Karten mit Frage und Antwort für einen Test.
+            {t("exam.empty")}
           </Text>
         </SafeAreaView>
       </>
@@ -704,9 +702,9 @@ export default function TestScreen() {
               <View style={{ width: 60, height: 60, borderRadius: 16, backgroundColor: colors.errorLight, justifyContent: "center", alignItems: "center" }}>
                 <FileText size={30} color={colors.error} />
               </View>
-              <Text style={{ fontSize: typography.xl, fontWeight: typography.bold, color: colors.text }}>Test einrichten</Text>
+              <Text style={{ fontSize: typography.xl, fontWeight: typography.bold, color: colors.text }}>{t("exam.setup")}</Text>
               {lastResult != null && (
-                <Text style={{ fontSize: typography.sm, color: colors.textSecondary }}>Letztes Ergebnis: {lastResult} %</Text>
+                <Text style={{ fontSize: typography.sm, color: colors.textSecondary }}>{t("exam.last")} {lastResult} %</Text>
               )}
             </View>
 
@@ -715,12 +713,12 @@ export default function TestScreen() {
 
             {/* Aufgabentypen */}
             <View style={cardStyle}>
-              <Text style={{ fontSize: typography.sm, color: colors.textSecondary, marginBottom: spacing.xs }}>Aufgabentypen</Text>
-              {typeRow("Wahr / Falsch", typeTF, setTypeTF)}
+              <Text style={{ fontSize: typography.sm, color: colors.textSecondary, marginBottom: spacing.xs }}>{t("exam.types")}</Text>
+              {typeRow(t("quiz.boolean"), typeTF, setTypeTF)}
               {typeRow("Multiple Choice", typeMC, setTypeMC)}
-              {typeRow("Schriftlich (tippen)", typeWritten, setTypeWritten, false)}
+              {typeRow(t("exam.written"), typeWritten, setTypeWritten, false)}
               {!anyType && (
-                <Text style={{ fontSize: typography.xs, color: colors.error, marginTop: spacing.xs }}>Mindestens ein Typ muss an sein.</Text>
+                <Text style={{ fontSize: typography.xs, color: colors.error, marginTop: spacing.xs }}>{t("quiz.chooseType")}</Text>
               )}
             </View>
 
@@ -736,22 +734,22 @@ export default function TestScreen() {
 
             {/* Richtung — one arrow in the middle, tap to swap */}
             <TouchableOpacity onPress={() => setReverse((r) => !r)} activeOpacity={0.8} style={cardStyle}>
-              <Text style={{ fontSize: typography.sm, color: colors.textSecondary, marginBottom: spacing.sm }}>Abgefragte Richtung</Text>
+              <Text style={{ fontSize: typography.sm, color: colors.textSecondary, marginBottom: spacing.sm }}>{t("study.direction")}</Text>
               <View style={{ flexDirection: "row", alignItems: "center" }}>
-                <Text style={{ flex: 1, textAlign: "right", fontSize: typography.base, fontWeight: typography.semibold, color: colors.text }}>{reverse ? "Rückseite" : "Vorderseite"}</Text>
+                <Text style={{ flex: 1, textAlign: "right", fontSize: typography.base, fontWeight: typography.semibold, color: colors.text }}>{reverse ? t("study.backSide") : t("study.frontSide")}</Text>
                 <View style={{ width: 44, alignItems: "center" }}>
                   <ArrowRight size={22} color={colors.primary} />
                 </View>
-                <Text style={{ flex: 1, textAlign: "left", fontSize: typography.base, fontWeight: typography.semibold, color: colors.text }}>{reverse ? "Vorderseite" : "Rückseite"}</Text>
+                <Text style={{ flex: 1, textAlign: "left", fontSize: typography.base, fontWeight: typography.semibold, color: colors.text }}>{reverse ? t("study.frontSide") : t("study.backSide")}</Text>
               </View>
-              <Text style={{ fontSize: typography.xs, color: colors.textTertiary, textAlign: "center", marginTop: spacing.sm }}>Richtung tauschen</Text>
+              <Text style={{ fontSize: typography.xs, color: colors.textTertiary, textAlign: "center", marginTop: spacing.sm }}>{t("study.swap")}</Text>
             </TouchableOpacity>
 
             {/* Genau prüfen */}
             <View style={{ ...cardStyle, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
               <View style={{ flex: 1, paddingRight: spacing.md }}>
-                <Text style={{ fontSize: typography.base, fontWeight: typography.semibold, color: colors.text }}>Genau prüfen</Text>
-                <Text style={{ fontSize: typography.sm, color: colors.textSecondary, marginTop: 2 }}>nur beim Eintippen</Text>
+                <Text style={{ fontSize: typography.base, fontWeight: typography.semibold, color: colors.text }}>{t("cloze.exact")}</Text>
+                <Text style={{ fontSize: typography.sm, color: colors.textSecondary, marginTop: 2 }}>{t("exam.writtenOnly")}</Text>
               </View>
               <Switch value={strict} onValueChange={setStrict} trackColor={{ false: colors.surfaceSecondary, true: colors.primary }} thumbColor="#ffffff" ios_backgroundColor={colors.surfaceSecondary} />
             </View>
@@ -759,9 +757,9 @@ export default function TestScreen() {
             {/* Auf Zeit */}
             <View style={{ ...cardStyle, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
               <View style={{ flex: 1, paddingRight: spacing.md }}>
-                <Text style={{ fontSize: typography.base, fontWeight: typography.semibold, color: colors.text }}>Auf Zeit</Text>
+                <Text style={{ fontSize: typography.base, fontWeight: typography.semibold, color: colors.text }}>{t("match.timed")}</Text>
                 <Text style={{ fontSize: typography.sm, color: colors.textSecondary, marginTop: 2 }}>
-                  {timed ? `${formatTime((count || usableCount) * SECONDS_PER_QUESTION)} für die ganze Prüfung` : "optional, ohne Zeitdruck"}
+                  {timed ? t("exam.duration", { duration: formatTime((count || usableCount) * SECONDS_PER_QUESTION) }) : t("exam.optional")}
                 </Text>
               </View>
               <Switch value={timed} onValueChange={setTimed} trackColor={{ false: colors.surfaceSecondary, true: colors.primary }} thumbColor="#ffffff" ios_backgroundColor={colors.surfaceSecondary} />
@@ -773,7 +771,7 @@ export default function TestScreen() {
               activeOpacity={0.85}
               style={{ backgroundColor: anyType && usableCount > 0 ? colors.primary : colors.surfaceSecondary, paddingVertical: 16, borderRadius: radius.lg, alignItems: "center", ...shadows.md }}
             >
-              <Text style={{ color: anyType && usableCount > 0 ? colors.textInverse : colors.textTertiary, fontWeight: typography.bold, fontSize: typography.lg }}>Test starten</Text>
+              <Text style={{ color: anyType && usableCount > 0 ? colors.textInverse : colors.textTertiary, fontWeight: typography.bold, fontSize: typography.lg }}>{t("exam.start")}</Text>
             </TouchableOpacity>
           </ScrollView>
         </SafeAreaView>
@@ -878,7 +876,7 @@ export default function TestScreen() {
             {/* Progress + timer */}
             <View style={{ gap: spacing.xs }}>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                <Text style={{ fontSize: typography.sm, color: colors.textSecondary, fontWeight: typography.medium }}>Frage {idx + 1} von {questions.length}</Text>
+                <Text style={{ fontSize: typography.sm, color: colors.textSecondary, fontWeight: typography.medium }}>{t("quiz.progress", { current: idx + 1, total: questions.length })}</Text>
                 {timed && (
                   <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.xs }}>
                     <Timer size={14} color={remaining <= 30 ? colors.error : colors.textSecondary} />
@@ -902,7 +900,7 @@ export default function TestScreen() {
                   setEditingCard(true);
                 }}
                 accessibilityRole="button"
-                accessibilityLabel="Karte bearbeiten"
+                accessibilityLabel={t("review.editCard")}
                 activeOpacity={0.6}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 style={{ position: "absolute", top: spacing.md, left: spacing.md }}
@@ -913,7 +911,7 @@ export default function TestScreen() {
                 onPress={() => toggleCardStar(q.cardId, starredMap, setStarredMap)}
                 accessibilityRole="button"
                 accessibilityLabel={
-                  starredMap[q.cardId] ? "Markierung entfernen" : "Karte markieren"
+                  starredMap[q.cardId] ? t("review.removeStar") : t("review.starCard")
                 }
                 accessibilityState={{ selected: starredMap[q.cardId] ?? false }}
                 activeOpacity={0.6}
@@ -927,7 +925,7 @@ export default function TestScreen() {
                 />
               </TouchableOpacity>
               <Text style={{ fontSize: typography.xs, color: colors.textTertiary, textTransform: "uppercase", letterSpacing: 0.5, paddingRight: 28 }}>
-                {q.type === "written" ? "Antwort eintippen" : q.type === "mc" ? "Wähle die richtige Antwort" : "Stimmt diese Zuordnung?"}
+                {q.type === "written" ? t("cloze.type") : q.type === "mc" ? t("exam.select") : t("quiz.trueFalsePrompt")}
               </Text>
               <Text style={{ fontSize: typography.xl, fontWeight: typography.semibold, color: colors.text, lineHeight: 30 }}>{q.prompt}</Text>
               {q.type === "trueFalse" && (
@@ -947,7 +945,7 @@ export default function TestScreen() {
                 autoCorrect={false}
                 autoCapitalize="none"
                 returnKeyType="done"
-                placeholder="Antwort eintippen…"
+                placeholder={t("cloze.input")}
                 placeholderTextColor={colors.textTertiary}
                 style={{ borderWidth: 1.5, borderColor: colors.border, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 14, fontSize: typography.lg, backgroundColor: colors.surface, color: colors.text }}
               />
@@ -982,7 +980,7 @@ export default function TestScreen() {
                       activeOpacity={0.8}
                       style={{ flex: 1, backgroundColor: selected ? colors.primaryLight : colors.surface, borderWidth: 2, borderColor: selected ? colors.primary : colors.border, borderRadius: radius.md, paddingVertical: 16, alignItems: "center" }}
                     >
-                      <Text style={{ fontSize: typography.base, fontWeight: typography.semibold, color: selected ? colors.primary : colors.text }}>{val ? "Richtig" : "Falsch"}</Text>
+                      <Text style={{ fontSize: typography.base, fontWeight: typography.semibold, color: selected ? colors.primary : colors.text }}>{val ? t("quiz.trueLabel") : t("quiz.falseLabel")}</Text>
                     </TouchableOpacity>
                   );
                 })}
@@ -1013,7 +1011,7 @@ export default function TestScreen() {
                 activeOpacity={0.85}
                 style={{ flex: 1, backgroundColor: colors.primary, paddingVertical: 15, borderRadius: radius.md, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm, ...shadows.sm }}
               >
-                <Text style={{ color: colors.textInverse, fontWeight: typography.bold, fontSize: typography.base }}>{isLast ? "Abgeben" : "Weiter"}</Text>
+                <Text style={{ color: colors.textInverse, fontWeight: typography.bold, fontSize: typography.base }}>{isLast ? t("exam.submit") : t("onboarding.next")}</Text>
                 {!isLast && <ArrowRight size={18} color={colors.textInverse} />}
               </TouchableOpacity>
             </View>
@@ -1022,7 +1020,7 @@ export default function TestScreen() {
       </KeyboardAvoidingView>
       <CardEditor
         visible={editingCard}
-        notice="Änderungen gelten ab der nächsten Runde. Die aktuelle Frage und ihre Antworten bleiben unverändert."
+        notice={t("quiz.editNotice")}
         card={
           q
             ? (() => {

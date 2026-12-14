@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   useEffect,
   useRef,
@@ -35,22 +36,6 @@ import { IMPRESSUM_URL, PRIVACY_URL } from "../src/lib/publicLinks";
 
 type AuthMode = "login" | "register" | "reset";
 
-// „Sag ich nicht" seit #609 (Laras Entscheidung): Pflichtfeld bleibt, aber
-// niemand muss etwas Persönliches preisgeben. Die längere Beschriftung bekommt
-// eine eigene Zeile — zu viert nebeneinander wäre es am Handy gequetscht.
-// Überschrift für fehlende Angaben (#609, Laras Wortlaut): Es ist nichts
-// kaputt — es fehlt nur noch etwas. „Fehler" stand vorher selbst dann da,
-// wenn man bloß den Namen vergessen hatte. Echte Fehlschläge (Anmeldung
-// abgelehnt, E-Mail nicht gesendet) behalten ihre ehrliche Überschrift.
-const INCOMPLETE_TITLE = "Fast geschafft";
-
-const GENDER_OPTIONS: { value: Gender; label: string; wide?: boolean }[] = [
-  { value: "female", label: "Weiblich" },
-  { value: "male", label: "Männlich" },
-  { value: "diverse", label: "Divers" },
-  { value: "prefer_not_to_say", label: "Sag ich nicht", wide: true },
-];
-
 const webFormStyle = {
   display: "flex",
   flexDirection: "column",
@@ -82,6 +67,22 @@ function FormContainer({
 }
 
 export default function AuthScreen() {
+  const { t } = useTranslation();
+  // „Sag ich nicht" seit #609 (Laras Entscheidung): Pflichtfeld bleibt, aber
+  // niemand muss etwas Persönliches preisgeben. Die längere Beschriftung bekommt
+  // eine eigene Zeile — zu viert nebeneinander wäre es am Handy gequetscht.
+  // Überschrift für fehlende Angaben (#609, Laras Wortlaut): Es ist nichts
+  // kaputt — es fehlt nur noch etwas. „Fehler" stand vorher selbst dann da,
+  // wenn man bloß den Namen vergessen hatte. Echte Fehlschläge (Anmeldung
+  // abgelehnt, E-Mail nicht gesendet) behalten ihre ehrliche Überschrift.
+  const INCOMPLETE_TITLE = t("auth.incomplete");
+
+  const GENDER_OPTIONS: { value: Gender; label: string; wide?: boolean }[] = [
+    { value: "female", label: t("gender.female") },
+    { value: "male", label: t("gender.male") },
+    { value: "diverse", label: t("gender.diverse") },
+    { value: "prefer_not_to_say", label: t("gender.prefer_not_to_say"), wide: true },
+  ];
   const router = useRouter();
   const { height: windowHeight } = useWindowDimensions();
   const brandBackground = "#4F46E5";
@@ -141,8 +142,8 @@ export default function AuthScreen() {
       // Ohne Technik-Wörter (#609): „Supabase" und „dieses Projekt" sagen einer
       // Schülerin nichts — wichtig ist nur, dass der E-Mail-Weg schon geht.
       Alert.alert(
-        "Noch nicht verfügbar",
-        `Die Anmeldung mit ${providerLabel} ist noch nicht eingerichtet. Mit E-Mail und Passwort funktioniert es schon.`
+        t("auth.unavailable"),
+        t("auth.provider", { provider: providerLabel })
       );
       return;
     }
@@ -151,11 +152,11 @@ export default function AuthScreen() {
     // nicht umgehen (wie im Web). Beim Login bleibt alles wie bisher.
     if (mode === "register") {
       if (displayName.trim().length < 2) {
-        Alert.alert(INCOMPLETE_TITLE, "Bitte gib deinen Namen ein (mindestens 2 Zeichen).");
+        Alert.alert(INCOMPLETE_TITLE, t("auth.missingName"));
         return;
       }
       if (!gender) {
-        Alert.alert(INCOMPLETE_TITLE, "Bitte wähle aus, wie clearn dich nennen soll.");
+        Alert.alert(INCOMPLETE_TITLE, t("auth.missingGender"));
         return;
       }
       // Nach dem Provider-Redirect speichert die Namensabfrage beide Angaben
@@ -170,12 +171,12 @@ export default function AuthScreen() {
       if (!cancelled && error) {
         if (error.toLowerCase().includes("unsupported provider")) {
           Alert.alert(
-            "Noch nicht verfügbar",
-            "Die Anmeldung mit Google oder Apple ist noch nicht eingerichtet. Mit E-Mail und Passwort funktioniert es schon."
+            t("auth.unavailable"),
+            t("auth.providerError")
           );
           return;
         }
-        Alert.alert("Login fehlgeschlagen", error);
+        Alert.alert(t("auth.signInError"), error);
       }
     } finally {
       setOauthLoading(null);
@@ -184,32 +185,32 @@ export default function AuthScreen() {
 
   const handleSubmit = async () => {
     if (mode === "register" && displayName.trim().length < 2) {
-      Alert.alert(INCOMPLETE_TITLE, "Bitte gib deinen Namen ein (mindestens 2 Zeichen).");
+      Alert.alert(INCOMPLETE_TITLE, t("auth.missingName"));
       return;
     }
 
     if (mode === "register" && !gender) {
-      Alert.alert(INCOMPLETE_TITLE, "Bitte wähle aus, wie clearn dich nennen soll.");
+      Alert.alert(INCOMPLETE_TITLE, t("auth.missingGender"));
       return;
     }
 
     if (!email.trim()) {
-      Alert.alert(INCOMPLETE_TITLE, "Bitte E-Mail-Adresse eingeben.");
+      Alert.alert(INCOMPLETE_TITLE, t("auth.missingEmail"));
       return;
     }
 
     if (mode !== "reset" && !password) {
-      Alert.alert(INCOMPLETE_TITLE, "Bitte Passwort eingeben.");
+      Alert.alert(INCOMPLETE_TITLE, t("auth.missingPassword"));
       return;
     }
 
     if (mode === "register" && password !== confirmPassword) {
-      Alert.alert(INCOMPLETE_TITLE, "Passwörter stimmen nicht überein.");
+      Alert.alert(INCOMPLETE_TITLE, t("auth.mismatch"));
       return;
     }
 
     if (mode === "register" && password.length < 6) {
-      Alert.alert(INCOMPLETE_TITLE, "Das Passwort muss mindestens 6 Zeichen haben.");
+      Alert.alert(INCOMPLETE_TITLE, t("auth.length"));
       return;
     }
 
@@ -218,12 +219,12 @@ export default function AuthScreen() {
       if (mode === "login") {
         const { error } = await signIn(email, password);
         if (error) {
-          Alert.alert("Login fehlgeschlagen", error);
+          Alert.alert(t("auth.signInError"), error);
         }
       } else if (mode === "register") {
         const { error, requiresEmailConfirmation } = await signUp(email, password);
         if (error) {
-          Alert.alert("Registrierung fehlgeschlagen", error);
+          Alert.alert(t("auth.registrationError"), error);
         } else {
           // Wunschname und Geschlecht zwischenlagern — gespeichert (und geprüft)
           // wird beides nach der ersten Anmeldung von der Abfrage auf dem Home-Tab.
@@ -235,8 +236,8 @@ export default function AuthScreen() {
             // Anmelden. Jetzt steht auf beiden Seiten alles drei — wortgleich
             // mit apps/web/src/components/app/auth-form.tsx.
             Alert.alert(
-              "Fast geschafft!",
-              `Wir haben dir eine Bestätigungs-E-Mail an ${email.trim()} geschickt. Klicke den Link darin, um dein Konto zu aktivieren — danach bist du automatisch angemeldet. Schau auch im Spam- oder Werbung-Ordner nach.`,
+              t("auth.almost"),
+              t("auth.confirm", { email: email.trim() }),
               [{ text: "OK", onPress: () => setMode("login") }]
             );
           } else {
@@ -247,11 +248,11 @@ export default function AuthScreen() {
         const { error } = await resetPassword(email);
         if (error) {
           // Echter Fehlschlag — hier bleibt es bei einer ehrlichen Überschrift.
-          Alert.alert("E-Mail nicht gesendet", error);
+          Alert.alert(t("auth.emailError"), error);
         } else {
           Alert.alert(
-            "E-Mail gesendet",
-            "Falls ein Konto mit dieser E-Mail existiert, erhältst du einen Link zum Zurücksetzen.",
+            t("auth.sent"),
+            t("auth.resetSent"),
             [{ text: "OK", onPress: () => setMode("login") }]
           );
         }
@@ -262,17 +263,17 @@ export default function AuthScreen() {
   };
 
   const titles: Record<AuthMode, string> = {
-    login: "Willkommen zurück",
-    register: "Konto erstellen",
-    reset: "Passwort zurücksetzen",
+    login: t("auth.welcome"),
+    register: t("auth.create"),
+    reset: t("auth.reset"),
   };
 
   const buttonLabels: Record<AuthMode, string> = {
-    login: "Anmelden",
+    login: t("loginButton"),
     // Wortlaut des Webs (#571): „Konto erstellen" sagt, was der Knopf tut —
     // die Überschrift darüber heißt ohnehin schon so.
-    register: "Konto erstellen",
-    reset: "Link senden",
+    register: t("auth.create"),
+    reset: t("auth.send"),
   };
 
   const isCompactHeight = Platform.OS !== "web" && windowHeight <= 900;
@@ -356,7 +357,7 @@ export default function AuthScreen() {
                   marginTop: isCompactHeight ? 2 : spacing.xs,
                 }}
               >
-                Foto — Flashcards — Wissen
+                {t("auth.tagline")}
               </Text>
             </View>
 
@@ -433,8 +434,8 @@ export default function AuthScreen() {
                         }}
                       >
                         {oauthLoading === "google"
-                          ? "Google wird geöffnet ..."
-                          : "Mit Google fortfahren"}
+                          ? t("auth.openingGoogle")
+                          : t("auth.google")}
                       </Text>
                     </TouchableOpacity>
                     ) : null}
@@ -473,8 +474,8 @@ export default function AuthScreen() {
                         }}
                       >
                         {oauthLoading === "apple"
-                          ? "Apple wird geöffnet ..."
-                          : "Mit Apple fortfahren"}
+                          ? t("auth.openingApple")
+                          : t("auth.apple")}
                       </Text>
                     </TouchableOpacity>
                     ) : null}
@@ -502,7 +503,7 @@ export default function AuthScreen() {
                         fontWeight: typography.semibold,
                       }}
                     >
-                      oder mit E-Mail
+                      {t("auth.emailOption")}
                     </Text>
                     <View
                       style={{
@@ -525,12 +526,12 @@ export default function AuthScreen() {
                       fontWeight: typography.semibold,
                     }}
                   >
-                    Dein Name
+                    {t("auth.name")}
                   </Text>
                   <TextInput
                     value={displayName}
                     onChangeText={setDisplayName}
-                    placeholder="So sehen dich andere Lernende"
+                    placeholder={t("auth.visibleName")}
                     placeholderTextColor={brandTextTertiary}
                     autoCapitalize="words"
                     autoCorrect={false}
@@ -562,7 +563,7 @@ export default function AuthScreen() {
                       fontWeight: typography.semibold,
                     }}
                   >
-                    Geschlecht
+                    {t("gender.profileRow")}
                   </Text>
                   <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm }}>
                     {GENDER_OPTIONS.map((opt) => {
@@ -604,7 +605,7 @@ export default function AuthScreen() {
                       marginTop: spacing.xs,
                     }}
                   >
-                    Damit dich clearn bei Freunden richtig nennt.
+                    {t("auth.genderHint")}
                   </Text>
                 </View>
               ) : null}
@@ -618,13 +619,13 @@ export default function AuthScreen() {
                     fontWeight: typography.semibold,
                   }}
                 >
-                  E-Mail
+                  {t("emailLabel")}
                 </Text>
                 <TextInput
                   ref={emailInputRef}
                   value={email}
                   onChangeText={setEmail}
-                  placeholder="du@beispiel.de"
+                  placeholder={t("auth.sample")}
                   placeholderTextColor={brandTextTertiary}
                   keyboardType="email-address"
                   autoCapitalize="none"
@@ -663,7 +664,7 @@ export default function AuthScreen() {
                       fontWeight: typography.semibold,
                     }}
                   >
-                    Passwort
+                    {t("passwordLabel")}
                   </Text>
                   <TextInput
                     ref={passwordInputRef}
@@ -707,7 +708,7 @@ export default function AuthScreen() {
                       fontWeight: typography.semibold,
                     }}
                   >
-                    Passwort bestätigen
+                    {t("confirmPasswordLabel")}
                   </Text>
                   <TextInput
                     ref={confirmPasswordInputRef}
@@ -749,14 +750,14 @@ export default function AuthScreen() {
                       fontWeight: typography.medium,
                     }}
                   >
-                    Passwort vergessen?
+                    {t("forgotPassword")}
                   </Text>
                 </TouchableOpacity>
               ) : null}
 
               {Platform.OS === "web" ? (
                 <button type="submit" disabled={isBusy} style={webSubmitStyle}>
-                  {loading ? "Wird verarbeitet ..." : buttonLabels[mode]}
+                  {loading ? t("auth.busy") : buttonLabels[mode]}
                 </button>
               ) : (
                 <TouchableOpacity
@@ -800,14 +801,14 @@ export default function AuthScreen() {
                         fontSize: secondaryLinkFontSize,
                       }}
                     >
-                      Noch kein Konto?{" "}
+                      {t("noAccount")}{" "}
                       <Text
                         style={{
                           color: brandLink,
                           fontWeight: typography.semibold,
                         }}
                       >
-                        Registrieren
+                        {t("registerButton")}
                       </Text>
                     </Text>
                   </TouchableOpacity>
@@ -820,14 +821,14 @@ export default function AuthScreen() {
                       }}
                     >
                       {/* „Schon" statt „Bereits" — Wortlaut des Webs (#571). */}
-                      Schon ein Konto?{" "}
+                      {t("auth.existing")}{" "}
                       <Text
                         style={{
                           color: brandLink,
                           fontWeight: typography.semibold,
                         }}
                       >
-                        Anmelden
+                        {t("loginButton")}
                       </Text>
                     </Text>
                   </TouchableOpacity>
@@ -846,7 +847,7 @@ export default function AuthScreen() {
                       fontSize: secondaryLinkFontSize,
                     }}
                   >
-                    Erst einmal ohne Login starten
+                    {t("auth.guest")}
                   </Text>
                 </TouchableOpacity>
               ) : null}
@@ -863,8 +864,7 @@ export default function AuthScreen() {
                     textAlign: "center",
                   }}
                 >
-                  Nach dem Login kannst du clearn auf diesem Gerät mit Face ID
-                  oder Touch ID entsperren.
+                  {t("auth.lock")}
                 </Text>
               ) : null}
 
@@ -889,7 +889,7 @@ export default function AuthScreen() {
                       textDecorationLine: "underline",
                     }}
                   >
-                    Datenschutz
+                    {t("auth.privacy")}
                   </Text>
                 </TouchableOpacity>
                 <Text style={{ color: brandTextTertiary, fontSize: typography.xs }}>·</Text>
@@ -901,7 +901,7 @@ export default function AuthScreen() {
                       textDecorationLine: "underline",
                     }}
                   >
-                    Impressum
+                    {t("auth.legal")}
                   </Text>
                 </TouchableOpacity>
               </View>

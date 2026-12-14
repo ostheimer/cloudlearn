@@ -61,6 +61,21 @@ function dashboard(platform?: string, missingField?: string) {
 }
 
 describe("platform-specific release guards", () => {
+  it("liefert iOS 1.1 mit beiden App-Sprachen und übersetzten Systemdialogen aus", () => {
+    const result = run(["-e", "console.log(JSON.stringify(require('./app.config.js')({config: require('./app.json').expo})))"],
+      { EAS_BUILD_PLATFORM: "ios", ...revenueCatOnly("ios") });
+    expect(result.status, result.stderr).toBe(0);
+    const app = JSON.parse(result.stdout);
+    expect(app.version).toBe("1.1");
+    expect(app.ios.infoPlist.CFBundleLocalizations).toEqual(["de", "en"]);
+    for (const key of ["NSCameraUsageDescription", "NSPhotoLibraryUsageDescription", "NSFaceIDUsageDescription"]) {
+      expect(app.locales.de.ios[key]).toBe(app.ios.infoPlist[key]);
+      expect(app.locales.en.ios[key]).toBeTruthy();
+      expect(app.locales.en.ios[key]).not.toBe(app.locales.de.ios[key]);
+    }
+    expect(app.ios.infoPlist.NSUserTrackingUsageDescription).toBeUndefined();
+  });
+
   it("allows an iOS production release without AdMob IDs while real ads are disabled", () => {
     const env = revenueCatOnly("ios");
 

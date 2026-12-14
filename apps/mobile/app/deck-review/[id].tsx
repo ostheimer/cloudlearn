@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocalSearchParams, Stack } from "expo-router";
 import {
@@ -37,6 +38,7 @@ import {
 // screen (direction + Starten) like the other study modes, then reuses the
 // review UI from the (parked) learn tab, scoped to one deck via its id.
 export default function DeckReviewScreen() {
+  const { t } = useTranslation();
   const { id, title } = useLocalSearchParams<{ id: string; title?: string }>();
   const colors = useColors();
 
@@ -190,8 +192,8 @@ export default function DeckReviewScreen() {
     <Stack.Screen
       options={{
         headerShown: true,
-        title: title ?? "Karteikarten",
-        headerBackTitle: "Zurück",
+        title: t("deck.flashcards"),
+        headerBackTitle: t("study.back"),
         headerTintColor: colors.primary,
         headerStyle: { backgroundColor: colors.background },
       }}
@@ -240,7 +242,7 @@ export default function DeckReviewScreen() {
               lineHeight: 24,
             }}
           >
-            Die Karten konnten nicht geladen werden.
+            {t("study.loadError")}
           </Text>
           <TouchableOpacity
             onPress={loadCards}
@@ -257,7 +259,7 @@ export default function DeckReviewScreen() {
           >
             <RotateCcw size={18} color={colors.text} />
             <Text style={{ color: colors.text, fontWeight: typography.semibold }}>
-              Erneut versuchen
+              {t("study.retry")}
             </Text>
           </TouchableOpacity>
         </SafeAreaView>
@@ -299,19 +301,21 @@ export default function DeckReviewScreen() {
             >
               <Layers size={32} color={colors.primary} />
             </View>
-            <Text
-              style={{
-                fontSize: typography.xl,
-                fontWeight: typography.bold,
-                color: colors.text,
-                textAlign: "center",
-              }}
-              numberOfLines={2}
-            >
-              {title ?? "Karteikarten"}
-            </Text>
+            {title ? (
+              <Text
+                style={{
+                  fontSize: typography.xl,
+                  fontWeight: typography.bold,
+                  color: colors.text,
+                  textAlign: "center",
+                }}
+                numberOfLines={2}
+              >
+                {title}
+              </Text>
+            ) : null}
             <Text style={{ fontSize: typography.base, color: colors.textSecondary }}>
-              Klassisch umdrehen & bewerten
+              {t("deck.flip")}
             </Text>
           </View>
 
@@ -328,7 +332,7 @@ export default function DeckReviewScreen() {
                 marginBottom: spacing.md,
               }}
             >
-              Abgefragte Richtung
+              {t("study.direction")}
             </Text>
             <View style={{ flexDirection: "row", alignItems: "center" }}>
               <Text
@@ -340,7 +344,7 @@ export default function DeckReviewScreen() {
                   color: colors.text,
                 }}
               >
-                {reverse ? "Rückseite" : "Vorderseite"}
+                {reverse ? t("study.backSide") : t("study.frontSide")}
               </Text>
               <View style={{ width: 44, alignItems: "center" }}>
                 <ArrowRight size={22} color={colors.primary} />
@@ -354,7 +358,7 @@ export default function DeckReviewScreen() {
                   color: colors.text,
                 }}
               >
-                {reverse ? "Vorderseite" : "Rückseite"}
+                {reverse ? t("study.frontSide") : t("study.backSide")}
               </Text>
             </View>
             <Text
@@ -365,7 +369,7 @@ export default function DeckReviewScreen() {
                 marginTop: spacing.md,
               }}
             >
-              Richtung tauschen
+              {t("study.swap")}
             </Text>
           </TouchableOpacity>
 
@@ -402,7 +406,7 @@ export default function DeckReviewScreen() {
                   fontSize: typography.lg,
                 }}
               >
-                Weitermachen
+                {t("study.resume")}
               </Text>
               <Text
                 style={{
@@ -411,7 +415,7 @@ export default function DeckReviewScreen() {
                   marginTop: 2,
                 }}
               >
-                {resume.index >= resume.cards.length ? "Runde abgeschlossen" : `Karte ${resume.index + 1} von ${resume.cards.length}`}
+                {resume.index >= resume.cards.length ? t("study.complete") : t("review.cardOf", { current: resume.index + 1, total: resume.cards.length })}
               </Text>
             </TouchableOpacity>
           )}
@@ -448,7 +452,7 @@ export default function DeckReviewScreen() {
                 fontSize: typography.lg,
               }}
             >
-              {canResume ? "Von vorne beginnen" : "Starten"}
+              {canResume ? t("study.restart") : t("study.start")}
             </Text>
           </TouchableOpacity>
         </ScrollView>
