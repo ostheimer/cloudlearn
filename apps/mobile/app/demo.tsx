@@ -203,7 +203,7 @@ export default function DemoScreen() {
             </Text>
             {!done && (
               <Text style={{ fontSize: typography.sm, color: c.textTertiary }}>
-                {t("review.cardOf", { current: index + 1, total: demoCards.length })}
+                {t("demo.progress", { current: index + 1, total: demoCards.length })}
               </Text>
             )}
           </View>
