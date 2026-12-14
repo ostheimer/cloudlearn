@@ -125,3 +125,9 @@ describe("cardDeleteQuestion", () => {
     );
   });
 });
+
+it("lokalisiert Kartentypen und das Löschen, ohne den Kartenanfang zu übersetzen", () => {
+  expect(cardKindLabel("cloze", "en")).toBe("Fill in the blank");
+  expect(cardKindLabel("occlusion", "en")).toBe("Image card");
+  expect(cardDeleteQuestion({ front: "Merkur", back: "" }, "en")).toBe("Delete “Merkur”? You can restore the card from the trash.");
+});

@@ -102,12 +102,12 @@ export default function TargetDeckPickerModal({
             <TouchableOpacity
               onPress={onCreateDeck}
               accessibilityRole="button"
-              accessibilityLabel="Neues Deck"
+              accessibilityLabel={t("library.newDeck")}
               style={{ width: 64, flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: 3 }}
             >
               <Plus size={17} color={colors.primary} />
               <Text style={{ color: colors.primary, fontSize: typography.base, fontWeight: typography.medium }}>
-                Neu
+                {t("scanSave.new")}
               </Text>
             </TouchableOpacity>
           ) : (

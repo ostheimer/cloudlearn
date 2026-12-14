@@ -72,6 +72,23 @@ module.exports = ({ config }) => {
     name: IS_DEV ? "clearn (Dev)" : IS_PREVIEW ? "clearn (Preview)" : "clearn",
     slug: "clearn",
     runtimeVersion,
+    // Expo erzeugt daraus lokalisierte InfoPlist.strings in de.lproj und en.lproj.
+    locales: {
+      de: {
+        ios: {
+          NSCameraUsageDescription: baseInfoPlist.NSCameraUsageDescription,
+          NSPhotoLibraryUsageDescription: baseInfoPlist.NSPhotoLibraryUsageDescription,
+          NSFaceIDUsageDescription: FACE_ID_PERMISSION,
+        },
+      },
+      en: {
+        ios: {
+          NSCameraUsageDescription: "clearn uses your camera to photograph study materials and turn them into flashcards.",
+          NSPhotoLibraryUsageDescription: "clearn uses photos you select to create flashcards from your study materials.",
+          NSFaceIDUsageDescription: "clearn uses Face ID to unlock the app on this device when you are signed in.",
+        },
+      },
+    },
     updates: {
       ...config.updates,
       // Preview builds should always boot their embedded bundle first, otherwise

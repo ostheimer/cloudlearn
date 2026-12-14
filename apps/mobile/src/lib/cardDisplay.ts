@@ -34,9 +34,9 @@ export function cardSideTexts(card: { front: string; back: string }): CardSideTe
  * etablierte Wortlaut (deckCountLabel), „Basic" bleibt für gewöhnliche
  * Karteikarten unverändert.
  */
-export function cardKindLabel(type: string | undefined): string {
-  if (type === "cloze") return "Lückentext";
-  if (type === "occlusion") return "Bild-Karte";
+export function cardKindLabel(type: string | undefined, language = "de"): string {
+  if (type === "cloze") return language === "en" ? "Fill in the blank" : "Lückentext";
+  if (type === "occlusion") return language === "en" ? "Image card" : "Bild-Karte";
   return "Basic";
 }
 
@@ -56,13 +56,15 @@ export function cardKindLabel(type: string | undefined): string {
  */
 export const CARD_QUOTE_MAX = 50;
 
-export function cardDeleteQuestion(card: { front: string; back: string }): string {
+export function cardDeleteQuestion(card: { front: string; back: string }, language = "de"): string {
   // Genau die Zusammensetzung von `cardListPreview` im Web — nicht
   // `cardSideTexts`: das lässt die Lücke {{c1::…}} bewusst stehen.
   const media = summarizeCardMedia({ front: card.front || "", back: card.back || "" });
   const text = (formatCloze(media.plainFront).display || media.frontImages[0]?.alt || "").trim();
+  if (!text && language === "en") return "Delete this card? You can restore it from the trash.";
   if (!text) return "Soll diese Karte wirklich gelöscht werden? Sie landet im Papierkorb und lässt sich von dort zurückholen.";
   const quote = text.length > CARD_QUOTE_MAX ? `${text.slice(0, CARD_QUOTE_MAX).trimEnd()}…` : text;
+  if (language === "en") return `Delete “${quote}”? You can restore the card from the trash.`;
   return `Soll „${quote}" wirklich gelöscht werden? Sie landet im Papierkorb und lässt sich von dort zurückholen.`;
 }
 

@@ -16,11 +16,22 @@
 export function buildDeckCountLabel(
   cardCount: number | undefined,
   imageCardCount: number | undefined,
-  maxCardsPerDeck?: number | null
+  maxCardsPerDeck?: number | null,
+  language = "de"
 ): string | null {
   const cards = cardCount ?? 0;
   const images = imageCardCount ?? 0;
   const parts: string[] = [];
+  if (language === "en") {
+    if (typeof maxCardsPerDeck === "number") {
+      if (!cards && !images) return "No cards yet";
+      parts.push(`${cards + images} of ${maxCardsPerDeck} cards`);
+    } else if (cards) {
+      parts.push(cards === 1 ? "1 card" : `${cards} cards`);
+    }
+    if (images) parts.push(images === 1 ? "1 image card" : `${images} image cards`);
+    return parts.join(" · ") || null;
+  }
   if (typeof maxCardsPerDeck === "number") {
     // Füllstand statt reiner Anzahl (#611): „142 von 150 Karten" sagt vor dem
     // Tippen, wie viel Platz bleibt. Bild-Karten zählen in die Summe links vom

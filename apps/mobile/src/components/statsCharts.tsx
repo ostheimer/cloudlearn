@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState, type ReactNode } from "react";
 import {
   Dimensions,
@@ -44,12 +45,13 @@ export function shortDay(iso: string): string {
 const SHORT_WEEKDAYS = ["So.", "Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa."] as const;
 
 /** "Sa." aus einem ISO-Datum — Wochentag, an UTC-Mittag berechnet (dodges TZ). */
-export function shortWeekday(iso: string): string {
+export function shortWeekday(iso: string, language = "de"): string {
   if (!iso || typeof iso !== "string") return "";
   const nums = iso.split("-").map(Number);
   if (nums.length < 3 || nums.some((p) => Number.isNaN(p))) return "";
   const [y, m, d] = nums;
   const date = new Date(Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1, 12));
+  if (language === "en") return date.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" });
   return SHORT_WEEKDAYS[date.getUTCDay()] ?? "";
 }
 
@@ -182,6 +184,7 @@ export function AccuracyTrendChart({
   onPointPress?: (index: number) => void;
 }) {
   const colors = useColors();
+  const { t, i18n } = useTranslation();
   const selectable = typeof onPointPress === "function";
 
   const renderChart = (width: number) => {
@@ -351,9 +354,9 @@ export function AccuracyTrendChart({
                   onPress={() => onPointPress?.(i)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: i === selectedIndex }}
-                  accessibilityLabel={`${shortWeekday(d.date)}, ${shortDate(
+                  accessibilityLabel={`${shortWeekday(d.date, i18n.language)}, ${shortDate(
                     d.date
-                  )}: ${Math.round(d.accuracy * 100)}% richtig`}
+                  )}: ${Math.round(d.accuracy * 100)}${t("stats.pct")}`}
                   style={{
                     position: "absolute",
                     top: 0,
@@ -398,7 +401,7 @@ export function AccuracyTrendChart({
                     color: colors.text,
                   }}
                 >
-                  {`${shortWeekday(selected.date)}, ${shortDate(selected.date)}`}
+                  {`${shortWeekday(selected.date, i18n.language)}, ${shortDate(selected.date)}`}
                 </Text>
                 <Text
                   style={{
@@ -407,7 +410,7 @@ export function AccuracyTrendChart({
                     marginTop: 1,
                   }}
                 >
-                  {`${Math.round(selected.accuracy * 100)}% richtig`}
+                  {`${Math.round(selected.accuracy * 100)}${t("stats.pct")}`}
                 </Text>
               </View>
             ) : null}

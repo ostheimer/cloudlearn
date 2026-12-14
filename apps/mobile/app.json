@@ -2,7 +2,7 @@
   "expo": {
     "name": "clearn",
     "slug": "clearn",
-    "version": "1.0",
+    "version": "1.1",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -78,6 +78,7 @@
       "buildNumber": "1",
       "supportsTablet": false,
       "infoPlist": {
+        "CFBundleLocalizations": ["de", "en"],
         "NSCameraUsageDescription": "clearn benötigt Kamera-Zugriff, um Lernmaterial zu fotografieren und daraus Flashcards zu erstellen.",
         "NSPhotoLibraryUsageDescription": "clearn benötigt Zugriff auf deine Fotos, um Lernmaterial auszuwählen und daraus Flashcards zu erstellen.",
         "NSFaceIDUsageDescription": "clearn verwendet Face ID, um deine eingeloggte App lokal zu entsperren.",

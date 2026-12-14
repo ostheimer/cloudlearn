@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Tabs } from "expo-router";
 import { Home, ScanLine, BarChart3, Library, User } from "lucide-react-native";
 import { useColors } from "../../src/theme";
@@ -5,6 +6,7 @@ import { useSessionStore } from "../../src/store/sessionStore";
 
 export default function TabsLayout() {
   const c = useColors();
+  const { t } = useTranslation();
   // dueCount wurde bisher nur GESCHRIEBEN (Home, Onboarding), nirgends
   // gelesen (#610) — das Abzeichen zeigt es jetzt auch ohne offene App.
   const dueCount = useSessionStore((state) => state.dueCount);
@@ -39,28 +41,28 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="scan"
         options={{
-          title: "Scan",
+          title: t("scanTab"),
           tabBarIcon: ({ color, size }) => <ScanLine size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="decks"
         options={{
-          title: "Bibliothek",
+          title: t("library.title"),
           tabBarIcon: ({ color, size }) => <Library size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="stats"
         options={{
-          title: "Statistik",
+          title: t("stats.title"),
           tabBarIcon: ({ color, size }) => <BarChart3 size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: "Profil",
+          title: t("profileTab"),
           tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
         }}
       />

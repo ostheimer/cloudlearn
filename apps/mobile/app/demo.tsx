@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { Dimensions, Text, TouchableOpacity, View } from "react-native";
@@ -20,6 +21,7 @@ import Animated, {
 import { ArrowLeft, Info, RotateCcw, Trophy } from "lucide-react-native";
 import {
   DEMO_CARDS,
+  DEMO_CARDS_EN,
   countKnownDemoRatings,
   demoResultBody,
   demoResultTitle,
@@ -30,13 +32,6 @@ import { useColors, spacing, radius, typography, shadows } from "../src/theme";
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const SWIPE_THRESHOLD = SCREEN_WIDTH * 0.3;
 const MAX_ROTATION = 15;
-
-const RATINGS: { key: ReviewRating; label: string; tint: "error" | "warning" | "success" }[] = [
-  { key: "again", label: "Nochmal", tint: "error" },
-  { key: "hard", label: "Schwer", tint: "warning" },
-  { key: "good", label: "Gut", tint: "success" },
-  { key: "easy", label: "Leicht", tint: "success" },
-];
 
 /**
  * Drei Karten zum Ausprobieren, ohne Konto (#609, Laras Entscheidung).
@@ -54,6 +49,13 @@ const RATINGS: { key: ReviewRating; label: string; tint: "error" | "warning" | "
  * die vier Knöpfe heißen wie dort.
  */
 export default function DemoScreen() {
+  const { t, i18n } = useTranslation();
+  const RATINGS: { key: ReviewRating; label: string; tint: "error" | "warning" | "success" }[] = [
+    { key: "again", label: t("review.rateAgain"), tint: "error" },
+    { key: "hard", label: t("review.rateHard"), tint: "warning" },
+    { key: "good", label: t("review.rateGood"), tint: "success" },
+    { key: "easy", label: t("review.rateEasy"), tint: "success" },
+  ];
   const router = useRouter();
   const c = useColors();
 
@@ -66,8 +68,9 @@ export default function DemoScreen() {
   const flipProgress = useSharedValue(0);
   const cardOpacity = useSharedValue(1);
 
-  const done = index >= DEMO_CARDS.length;
-  const current = DEMO_CARDS[index];
+  const demoCards = i18n.language === "en" ? DEMO_CARDS_EN : DEMO_CARDS;
+  const done = index >= demoCards.length;
+  const current = demoCards[index];
 
   useEffect(() => {
     setFlipped(false);
@@ -183,7 +186,7 @@ export default function DemoScreen() {
             <TouchableOpacity
               onPress={() => router.back()}
               accessibilityRole="button"
-              accessibilityLabel="Zurück"
+              accessibilityLabel={t("study.back")}
               hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
               <ArrowLeft size={22} color={c.text} />
@@ -196,11 +199,11 @@ export default function DemoScreen() {
                 color: c.text,
               }}
             >
-              Zum Ausprobieren
+              {t("demo.try")}
             </Text>
             {!done && (
               <Text style={{ fontSize: typography.sm, color: c.textTertiary }}>
-                {index + 1} von {DEMO_CARDS.length}
+                {t("demo.progress", { current: index + 1, total: demoCards.length })}
               </Text>
             )}
           </View>
@@ -218,7 +221,7 @@ export default function DemoScreen() {
           >
             <Info size={16} color={c.textSecondary} />
             <Text style={{ flex: 1, fontSize: typography.sm, color: c.textSecondary, lineHeight: 20 }}>
-              Beispielkarten ohne Konto. Nichts davon wird gespeichert.
+              {t("demo.info")}
             </Text>
           </View>
 
@@ -234,7 +237,7 @@ export default function DemoScreen() {
                     textAlign: "center",
                   }}
                 >
-                  {demoResultTitle(known, ratings.length)}
+                  {demoResultTitle(known, ratings.length, i18n.language)}
                 </Text>
                 <Text
                   style={{
@@ -244,7 +247,7 @@ export default function DemoScreen() {
                     lineHeight: 24,
                   }}
                 >
-                  {demoResultBody(known, ratings.length)}
+                  {demoResultBody(known, ratings.length, i18n.language)}
                 </Text>
               </View>
 
@@ -266,7 +269,7 @@ export default function DemoScreen() {
                     fontWeight: typography.bold,
                   }}
                 >
-                  Konto anlegen
+                  {t("demo.signUp")}
                 </Text>
               </TouchableOpacity>
 
@@ -292,7 +295,7 @@ export default function DemoScreen() {
                     fontWeight: typography.semibold,
                   }}
                 >
-                  Nochmal ausprobieren
+                  {t("demo.retry")}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -333,7 +336,7 @@ export default function DemoScreen() {
                           letterSpacing: 2,
                         }}
                       >
-                        NOCHMAL
+                        {t("study.swipeAgain")}
                       </Text>
                     </Animated.View>
 
@@ -363,7 +366,7 @@ export default function DemoScreen() {
                           letterSpacing: 2,
                         }}
                       >
-                        GEWUSST
+                        {t("study.swipeKnown")}
                       </Text>
                     </Animated.View>
 
@@ -419,7 +422,7 @@ export default function DemoScreen() {
                           color: c.textTertiary,
                         }}
                       >
-                        Tippen zum Umdrehen
+                        {t("review.tapToFlip")}
                       </Text>
                     </Animated.View>
 
@@ -507,7 +510,7 @@ export default function DemoScreen() {
                     paddingVertical: 14,
                   }}
                 >
-                  Nach links wischen heißt „Nochmal", nach rechts „Gewusst".
+                  {t("demo.swipe")}
                 </Text>
               )}
             </>

@@ -78,7 +78,7 @@ export default function DeckDetailScreen() {
   const navigation = useNavigation();
   const userId = useSessionStore((state) => state.userId);
   const colors = useColors();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const [cards, setCards] = useState<Card[]>([]);
   const [loading, setLoading] = useState(true);
@@ -98,7 +98,7 @@ export default function DeckDetailScreen() {
   // und nichts wird gesperrt.
   const maxCardsPerDeck = useUsageStore((state) => state.maxCardsPerDeck);
   const setUsage = useUsageStore((state) => state.setUsage);
-  const deckCountLabel = buildDeckCountLabel(textCardCount, imageCardCount, maxCardsPerDeck);
+  const deckCountLabel = buildDeckCountLabel(textCardCount, imageCardCount, maxCardsPerDeck, i18n.language);
   const deckIsFull =
     typeof maxCardsPerDeck === "number" && textCardCount + imageCardCount >= maxCardsPerDeck;
   const [refreshing, setRefreshing] = useState(false);
@@ -399,19 +399,19 @@ export default function DeckDetailScreen() {
     Alert.alert(
       // Wortlaut und Satzform wie im Web (#571) — der zitierte Kartenanfang
       // kommt aus dem gemeinsamen Helfer, damit beide Seiten gleich kürzen.
-      card.type === "occlusion" ? "Bild-Karte löschen" : "Karte löschen",
-      cardDeleteQuestion(card),
+      card.type === "occlusion" ? t("deck.deleteImage") : t("deck.deleteCard"),
+      cardDeleteQuestion(card, i18n.language),
       [
-        { text: "Abbrechen", style: "cancel" },
+        { text: t("deck.cancel"), style: "cancel" },
         {
-          text: "Löschen",
+          text: t("deck.delete"),
           style: "destructive",
           onPress: async () => {
             try {
               await deleteCard(card.id);
               setCards((prev) => prev.filter((c) => c.id !== card.id));
             } catch {
-              Alert.alert("Fehler", "Karte konnte nicht gelöscht werden.");
+              Alert.alert(t("deck.error"), t("deck.deleteError"));
             }
           },
         },
@@ -486,14 +486,14 @@ export default function DeckDetailScreen() {
   };
 
   const handleCardLongPress = (card: Card) => {
-    Alert.alert("Karte", "Was möchtest du tun?", [
-      { text: "Bearbeiten", onPress: () => handleEditCard(card) },
+    Alert.alert(t("scan.card"), t("deck.actions"), [
+      { text: t("deck.edit"), onPress: () => handleEditCard(card) },
       {
-        text: "Löschen",
+        text: t("deck.delete"),
         style: "destructive",
         onPress: () => handleDeleteCard(card),
       },
-      { text: "Abbrechen", style: "cancel" },
+      { text: t("deck.cancel"), style: "cancel" },
     ]);
   };
 
@@ -538,9 +538,9 @@ export default function DeckDetailScreen() {
     string,
     { color: string; label: string }
   > = {
-    easy: { color: colors.success, label: difficultyLabel("easy") },
-    medium: { color: colors.warning, label: difficultyLabel("medium") },
-    hard: { color: colors.error, label: difficultyLabel("hard") },
+    easy: { color: colors.success, label: difficultyLabel("easy", i18n.language) },
+    medium: { color: colors.warning, label: difficultyLabel("medium", i18n.language) },
+    hard: { color: colors.error, label: difficultyLabel("hard", i18n.language) },
   };
 
   // Shared styling for the "pick a study mode" rows shown above the card list.
@@ -614,7 +614,7 @@ export default function DeckDetailScreen() {
                 flexShrink: 1,
               }}
             >
-              {loading ? "Lade..." : deckIsFull ? `${deckCountLabel} — voll` : deckCountLabel}
+              {loading ? t("deck.loading") : deckIsFull ? t("deck.full", { label: deckCountLabel }) : deckCountLabel}
             </Text>
             <TouchableOpacity
               onPress={handleAddCard}
@@ -646,7 +646,7 @@ export default function DeckDetailScreen() {
                   fontSize: typography.base,
                 }}
               >
-                Karte
+                {t("scan.card")}
               </Text>
             </TouchableOpacity>
           </View>
@@ -671,8 +671,8 @@ export default function DeckDetailScreen() {
                   <Layers size={18} color={colors.primary} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={studyModeTitleStyle}>Karteikarten</Text>
-                  <Text style={studyModeDescStyle}>Klassisch umdrehen & bewerten</Text>
+                  <Text style={studyModeTitleStyle}>{t("deck.flashcards")}</Text>
+                  <Text style={studyModeDescStyle}>{t("deck.flip")}</Text>
                 </View>
                 <ChevronRight size={18} color={colors.textTertiary} />
               </TouchableOpacity>
@@ -695,7 +695,7 @@ export default function DeckDetailScreen() {
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={studyModeTitleStyle}>Multiple Choice</Text>
-                      <Text style={studyModeDescStyle}>Antwort aus Optionen wählen</Text>
+                      <Text style={studyModeDescStyle}>{t("deck.choose")}</Text>
                     </View>
                     <ChevronRight size={18} color={colors.textTertiary} />
                   </TouchableOpacity>
@@ -715,8 +715,8 @@ export default function DeckDetailScreen() {
                       <Puzzle size={18} color={colors.info} />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={studyModeTitleStyle}>Zuordnen</Text>
-                      <Text style={studyModeDescStyle}>Begriffe & Definitionen paaren</Text>
+                      <Text style={studyModeTitleStyle}>{t("deck.match")}</Text>
+                      <Text style={studyModeDescStyle}>{t("deck.pairs")}</Text>
                     </View>
                     <ChevronRight size={18} color={colors.textTertiary} />
                   </TouchableOpacity>
@@ -738,8 +738,8 @@ export default function DeckDetailScreen() {
                   <Pencil size={18} color={colors.warning} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={studyModeTitleStyle}>Lückentext</Text>
-                  <Text style={studyModeDescStyle}>Fehlendes aktiv ergänzen</Text>
+                  <Text style={studyModeTitleStyle}>{t("deck.cloze")}</Text>
+                  <Text style={studyModeDescStyle}>{t("deck.complete")}</Text>
                 </View>
                 <ChevronRight size={18} color={colors.textTertiary} />
               </TouchableOpacity>
@@ -760,7 +760,7 @@ export default function DeckDetailScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={studyModeTitleStyle}>Test</Text>
-                  <Text style={studyModeDescStyle}>Klausur mit Prozent-Ergebnis</Text>
+                  <Text style={studyModeDescStyle}>{t("deck.test")}</Text>
                 </View>
                 <ChevronRight size={18} color={colors.textTertiary} />
               </TouchableOpacity>
@@ -808,7 +808,7 @@ export default function DeckDetailScreen() {
                       </Text>
                     </View>
                   </View>
-                  <Text style={studyModeDescStyle}>Bildteile verdecken & abfragen</Text>
+                  <Text style={studyModeDescStyle}>{t("deck.hide")}</Text>
                 </View>
                 <ChevronRight size={18} color={colors.textTertiary} />
               </TouchableOpacity>
@@ -827,7 +827,7 @@ export default function DeckDetailScreen() {
               <TextInput
                 value={cardQuery}
                 onChangeText={setCardQuery}
-                placeholder="Karten durchsuchen…"
+                placeholder={t("deck.search")}
                 placeholderTextColor={colors.textTertiary}
                 style={{
                   borderWidth: 1,
@@ -924,8 +924,7 @@ export default function DeckDetailScreen() {
                         ausmacht. Der Weg dorthin ist der "+ Karte"-Knopf über
                         dieser Fläche — dieser Bildschirm hat keinen Weg zum
                         Scannen, weder Knopf noch Menüeintrag. */}
-                    Noch keine Karten{"\n"}Füge deine erste Karte hinzu — Vorderseite ist die
-                    Frage, Rückseite die Antwort.
+                    {t("deck.empty")}{"\n"}{t("deck.first")}
                   </Text>
                 </View>
           ) : (
@@ -996,7 +995,7 @@ export default function DeckDetailScreen() {
                         paddingVertical: spacing.lg,
                       }}
                     >
-                      Keine Karten gefunden.
+                      {t("deck.noMatches")}
                     </Text>
                   );
                 }
@@ -1090,7 +1089,7 @@ export default function DeckDetailScreen() {
                             {/* Bild-Karten hießen hier „Basic" (#612) — der
                                 Kopf zählt sie längst getrennt, die Liste nannte
                                 sie wie eine gewöhnliche Karteikarte. */}
-                            #{idx + 1} · {cardKindLabel(card.type)}
+                            #{idx + 1} · {cardKindLabel(card.type, i18n.language)}
                           </Text>
                         </View>
                         <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
@@ -1145,7 +1144,7 @@ export default function DeckDetailScreen() {
                         }}
                         numberOfLines={2}
                       >
-                        {frontDisplay || media.primaryImage?.alt || "Bildkarte"}
+                        {frontDisplay || media.primaryImage?.alt || t("review.imageCard")}
                       </Text>
 
                       {/* Divider */}
@@ -1211,8 +1210,7 @@ export default function DeckDetailScreen() {
                     marginTop: spacing.sm,
                   }}
                 >
-                  Tippe auf eine Karte zum Bearbeiten · Halte gedrückt
-                  für mehr Optionen
+                  {t("deck.hint")}
                 </Text>
               )}
             </View>

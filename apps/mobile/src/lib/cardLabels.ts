@@ -1,5 +1,5 @@
 /**
- * Deutsche Beschriftungen für Kartentyp und Schwierigkeit (#609).
+ * Beschriftungen für Kartentyp und Schwierigkeit (#609).
  *
  * Gespeichert werden stabile englische Tokens (contracts.ts: basic | cloze |
  * mcq | matching | occlusion, easy | medium | hard). Die Scan-Vorschau zeigte
@@ -24,10 +24,22 @@ const DIFFICULTY_LABELS: Record<string, string> = {
   hard: "Schwer",
 };
 
-export function cardTypeLabel(type: string): string {
+const CARD_TYPE_LABELS_EN: Record<string, string> = {
+  basic: "Question & answer",
+  cloze: "Fill in the blank",
+  mcq: "Multiple choice",
+  matching: "Matching",
+  occlusion: "Image occlusion",
+};
+
+export function cardTypeLabel(type: string, language = "de"): string {
+  if (language === "en") return CARD_TYPE_LABELS_EN[type] ?? type;
   return CARD_TYPE_LABELS[type] ?? type;
 }
 
-export function difficultyLabel(difficulty: string): string {
+const DIFFICULTY_LABELS_EN: Record<string, string> = { easy: "Easy", medium: "Medium", hard: "Hard" };
+
+export function difficultyLabel(difficulty: string, language = "de"): string {
+  if (language === "en") return DIFFICULTY_LABELS_EN[difficulty] ?? difficulty;
   return DIFFICULTY_LABELS[difficulty] ?? difficulty;
 }

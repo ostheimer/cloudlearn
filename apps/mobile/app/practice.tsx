@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -36,6 +37,7 @@ import {
 // Review-API wie der Lern-Screen (inkl. Offline-Queue und LP beim Verlassen),
 // sodass die Statistik das Üben sofort mitbekommt.
 export default function PracticeScreen() {
+  const { t } = useTranslation();
   const { title } = useLocalSearchParams<{ title?: string }>();
   const router = useRouter();
   const c = useColors();
@@ -226,7 +228,7 @@ export default function PracticeScreen() {
   const normalizedBack = cleanTerm(mediaSummary.plainBack || (current?.back ?? ""));
   const frontParsed = formatCloze(normalizedFront);
   const displayFront =
-    frontParsed.display || mediaSummary.primaryImage?.alt || "Bildkarte";
+    frontParsed.display || mediaSummary.primaryImage?.alt || t("review.imageCard");
   const displayBack =
     frontParsed.clozeAnswer ?? (normalizedBack || mediaSummary.primaryImage?.alt || "—");
 
@@ -263,8 +265,8 @@ export default function PracticeScreen() {
       <Stack.Screen
         options={{
           headerShown: true,
-          title: title ?? "Üben",
-          headerBackTitle: "Zurück",
+          title: title ?? t("match.practice"),
+          headerBackTitle: t("study.back"),
           headerTintColor: c.primary,
           headerStyle: { backgroundColor: c.background },
         }}
@@ -290,7 +292,7 @@ export default function PracticeScreen() {
                   textAlign: "center",
                 }}
               >
-                Keine Karten zum Üben.
+                {t("practice.none")}
               </Text>
               <TouchableOpacity
                 onPress={() => router.back()}
@@ -309,16 +311,14 @@ export default function PracticeScreen() {
                     fontSize: typography.base,
                   }}
                 >
-                  Zurück
+                  {t("study.back")}
                 </Text>
               </TouchableOpacity>
             </View>
           ) : completed ? (
             <StudyResult
-              headline={`Runde geschafft${displayName ? `, ${displayName}` : ""}!`}
-              subtitle={`Du hast ${cards.length} ${
-                cards.length === 1 ? "Karte" : "Karten"
-              } wiederholt — ${knownCount} davon sicher gewusst.`}
+              headline={displayName ? t("review.resultTitleNamed", { name: displayName }) : t("review.resultTitle")}
+              subtitle={t(cards.length === 1 ? "review.resultBodyOne" : "review.resultBody", { total: cards.length, known: knownCount })}
               // Bis #611 sagte dieser Bildschirm nichts zu den Punkten: Er
               // rechnete erst beim Verlassen ab, hier konnte also gar nichts
               // stehen.
@@ -329,7 +329,7 @@ export default function PracticeScreen() {
                 ...(missedCards.length > 0
                   ? [
                       {
-                        label: `Nur die nicht gewussten (${missedCards.length})`,
+                        label: t("review.onlyWrong", { count: missedCards.length }),
                         onPress: () => {
                           void (async () => {
                             await rearmForNextRound();
@@ -341,7 +341,7 @@ export default function PracticeScreen() {
                     ]
                   : []),
                 {
-                  label: "Alle nochmal",
+                  label: t("review.againAll"),
                   onPress: () => {
                     void (async () => {
                       await rearmForNextRound();
@@ -351,7 +351,7 @@ export default function PracticeScreen() {
                   variant: missedCards.length > 0 ? ("secondary" as const) : ("primary" as const),
                   reload: true,
                 },
-                { label: "Fertig", onPress: () => router.back(), variant: "ghost" as const },
+                { label: t("practice.done"), onPress: () => router.back(), variant: "ghost" as const },
               ]}
             />
           ) : (
@@ -366,7 +366,7 @@ export default function PracticeScreen() {
                     textAlign: "center",
                   }}
                 >
-                  Karte {index + 1} von {cards.length}
+                  {t("review.cardOf", { current: index + 1, total: cards.length })}
                 </Text>
                 <View
                   style={{
@@ -452,7 +452,7 @@ export default function PracticeScreen() {
                           fontSize: typography.base,
                         }}
                       >
-                        Tippen zum Umdrehen
+                        {t("review.tapToFlip")}
                       </Text>
                     </>
                   )}
@@ -484,7 +484,7 @@ export default function PracticeScreen() {
                       fontWeight: typography.medium,
                     }}
                   >
-                    Antwort konnte nicht gespeichert werden.
+                    {t("practice.error")}
                   </Text>
                   <Text
                     style={{
@@ -493,17 +493,17 @@ export default function PracticeScreen() {
                       fontWeight: typography.semibold,
                     }}
                   >
-                    Schließen
+                    {t("practice.close")}
                   </Text>
                 </TouchableOpacity>
               ) : null}
 
               {/* Rating buttons (identisch zum Lern-Screen) */}
               <View style={{ flexDirection: "row", gap: spacing.sm }}>
-                {ratingButton("Nochmal", "again", c.ratingAgain)}
-                {ratingButton("Schwer", "hard", c.ratingHard)}
-                {ratingButton("Gut", "good", c.ratingGood)}
-                {ratingButton("Leicht", "easy", c.ratingEasy)}
+                {ratingButton(t("review.rateAgain"), "again", c.ratingAgain)}
+                {ratingButton(t("review.rateHard"), "hard", c.ratingHard)}
+                {ratingButton(t("review.rateGood"), "good", c.ratingGood)}
+                {ratingButton(t("review.rateEasy"), "easy", c.ratingEasy)}
               </View>
             </View>
           )}

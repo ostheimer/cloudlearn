@@ -1,3 +1,4 @@
+import { resources } from "../i18n/resources";
 import { readFileSync } from "node:fs";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
@@ -21,6 +22,7 @@ function render(mode: string, providers: { google: boolean; apple: boolean }) {
   const native = Object.fromEntries(["Image", "ActivityIndicator", "KeyboardAvoidingView", "ScrollView", "Text", "TextInput", "TouchableOpacity", "View"].map(name => [name, name]));
   const modules: Record<string, unknown> = {
     react,
+    "react-i18next": { useTranslation: () => ({ t: (key: keyof typeof resources.de.translation) => resources.de.translation[key] }) },
     "react-native": { ...native, Platform: { OS: "ios" }, useWindowDimensions: () => ({ height: 844 }), Alert: {}, Linking: {} },
     "expo-router": { useRouter: () => ({}) },
     "react-native-safe-area-context": { SafeAreaView: "SafeAreaView" },

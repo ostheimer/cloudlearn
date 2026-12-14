@@ -55,7 +55,6 @@ import {
   type Deck,
 } from "../../src/lib/api";
 import {
-  DECK_LIMIT_LABEL,
   affordableScanSources,
   deckLimitMessage,
   freeCardSlots,
@@ -164,7 +163,7 @@ async function shrinkImageForScan(asset: {
 
 export default function ScanScreen() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const confirmAiImport = useRef(createAiImportConsentGate(Platform.OS)).current;
   const userId = useSessionStore((state) => state.userId);
   const editedText = useOcrEditorState((state) => state.editedText);
@@ -412,8 +411,8 @@ export default function ScanScreen() {
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
         <View style={{ flex: 1, justifyContent: "center", padding: spacing.xl }}>
           <AuthPromptCard
-            title="Mit Konto scannen"
-            body="Kamera, Galerie, URLs und PDFs erzeugen nach dem Login echte Flashcards, die wir in deinem Konto speichern."
+            title={t("scan.guestTitle")}
+            body={t("scan.guestBody")}
             onPress={() => router.push("/auth")}
           />
         </View>
@@ -431,7 +430,7 @@ export default function ScanScreen() {
   // Alert-Stellen nicht sieht.
   const deckLimitNotice =
     decksLoaded && maxDecks !== null && isDeckLimitReached(decks.length, maxDecks)
-      ? deckLimitMessage(decks.length, maxDecks)
+      ? deckLimitMessage(decks.length, maxDecks, i18n.language)
       : null;
   const deckLimitReached = deckLimitNotice !== null;
 
@@ -484,7 +483,7 @@ export default function ScanScreen() {
         }
       }
     } catch (error) {
-      Alert.alert(t(IMPORT_ERROR_TITLE_KEY), "Foto konnte nicht aufgenommen werden.");
+      Alert.alert(t(IMPORT_ERROR_TITLE_KEY), t("scan.cameraError"));
     }
   };
 
@@ -493,8 +492,8 @@ export default function ScanScreen() {
       const result = await requestCameraPermission();
       if (!result.granted) {
         Alert.alert(
-          "Kamera-Zugriff benötigt",
-          "Bitte erlaube den Kamera-Zugriff in den Einstellungen."
+          t("scan.permission"),
+          t("scan.permissionBody")
         );
         return;
       }
@@ -523,14 +522,14 @@ export default function ScanScreen() {
 
     return new Promise<string>((resolve, reject) => {
       const xhr = new XMLHttpRequest();
-      xhr.onerror = () => reject(new Error("PDF konnte nicht gelesen werden."));
+      xhr.onerror = () => reject(new Error(t("scan.pdfError")));
       xhr.onload = () => {
         const reader = new FileReader();
-        reader.onerror = () => reject(new Error("PDF konnte nicht gelesen werden."));
+        reader.onerror = () => reject(new Error(t("scan.pdfError")));
         reader.onloadend = () => {
           const result = reader.result;
           if (typeof result !== "string") {
-            reject(new Error("PDF konnte nicht gelesen werden."));
+            reject(new Error(t("scan.pdfError")));
             return;
           }
           const separatorIndex = result.indexOf(",");
@@ -572,7 +571,7 @@ export default function ScanScreen() {
       await processPdf(fileBase64, asset.name);
     } catch (error: unknown) {
       // Hier landen nur unsere eigenen deutschen Lese-Fehler (readPickedPdfAsBase64).
-      const msg = error instanceof Error ? error.message : "PDF konnte nicht gelesen werden.";
+      const msg = error instanceof Error ? error.message : t("scan.pdfError");
       Alert.alert(t(IMPORT_ERROR_TITLE_KEY), msg);
     }
   };
@@ -741,7 +740,7 @@ export default function ScanScreen() {
     if (!userId) return;
     const normalizedUrl = sourceUrl.trim();
     if (!isHttpUrl(normalizedUrl)) {
-      Alert.alert("Ungültige URL", "Bitte gib eine gültige http(s)-URL ein.");
+      Alert.alert(t("scan.invalidUrl"), t("scan.invalidUrlBody"));
       return;
     }
 
@@ -812,7 +811,7 @@ export default function ScanScreen() {
     // sollen kein leeres Kärtchen anlegen und nicht den Server-Check reißen.
     const savable = nonEmptyCards(cards);
     if (savable.length === 0) {
-      Alert.alert("Nichts zu speichern", "Bitte fülle mindestens eine Karte aus.");
+      Alert.alert(t("scan.empty"), t("scan.emptyBody"));
       return;
     }
     setSaving(true);
@@ -850,12 +849,12 @@ export default function ScanScreen() {
       void reloadDecks();
 
       const savedCount = toSave.length + (savable.length - pending.length);
-      setSaveResult({ deckId, title, summary: savedSummary(savable.length, savedCount) });
+      setSaveResult({ deckId, title, summary: savedSummary(savable.length, savedCount, i18n.language) });
     } catch (error: unknown) {
       // Tarifgrenzen (409) sprechen schon gutes Deutsch vom Server — die
       // bleiben; alles andere übersetzt importErrors (#609).
       if (isPlanLimitError(error) && error instanceof Error) {
-        Alert.alert(DECK_LIMIT_LABEL, error.message);
+        Alert.alert(t("scan.limit"), error.message);
       } else {
         Alert.alert(t(IMPORT_ERROR_TITLE_KEY), t(importErrorKey(error, "save")));
       }
@@ -870,11 +869,11 @@ export default function ScanScreen() {
     // legt ein NEUES Deck an. Der Dialog fängt das schon ab; dies ist das Netz
     // für eine veraltete Deck-Liste.
     if (deckLimitNotice) {
-      Alert.alert(DECK_LIMIT_LABEL, deckLimitNotice);
+      Alert.alert(t("scan.limit"), deckLimitNotice);
       return;
     }
     const title =
-      deckTitle.trim() || `Scan ${new Date().toLocaleDateString("de")}`;
+      deckTitle.trim() || `Scan ${new Date().toLocaleDateString(i18n.language)}`;
     // Retry after a partial save: a deck was already created for this scan, so
     // reuse it instead of creating a second one. saveCardsToDeck then skips the
     // cards it already inserted, so no duplicate deck and no duplicate cards.
@@ -892,7 +891,7 @@ export default function ScanScreen() {
       await saveCardsToDeck(deck.id, deck.title);
     } catch (error: unknown) {
       if (isPlanLimitError(error) && error instanceof Error) {
-        Alert.alert(DECK_LIMIT_LABEL, error.message);
+        Alert.alert(t("scan.limit"), error.message);
       } else {
         Alert.alert(t(IMPORT_ERROR_TITLE_KEY), t(importErrorKey(error, "save")));
       }
@@ -912,19 +911,19 @@ export default function ScanScreen() {
     const free = freeCardSlots(deck, maxCardsPerDeck);
     if (maxCardsPerDeck !== null && free === 0) {
       Alert.alert(
-        "Deck voll",
-        `"${deck.title}" hat bereits ${maxCardsPerDeck} Karten. Wähle ein anderes Deck.`
+        t("scan.deckFull"),
+        t("scan.fullNotice", { title: deck.title, max: maxCardsPerDeck })
       );
       return;
     }
     // #570 (Laras Variante 3): Nachfrage nur, wenn die neuen Karten nicht mehr
     // alle passen — gezählt wird, was wirklich gespeichert würde (ohne leere).
-    const warning = deckOverflowWarning(free, nonEmptyCards(cards).length);
+    const warning = deckOverflowWarning(free, nonEmptyCards(cards).length, i18n.language);
     if (warning) {
-      Alert.alert("Wenig Platz", warning, [
-        { text: "Abbrechen", style: "cancel" },
+      Alert.alert(t("scan.lowSpace"), warning, [
+        { text: t("scan.costCancel"), style: "cancel" },
         {
-          text: "Trotzdem speichern",
+          text: t("scan.anyway"),
           onPress: () => void saveCardsToDeck(deck.id, deck.title),
         },
       ]);
@@ -941,8 +940,8 @@ export default function ScanScreen() {
       setDecksLoaded(true);
       if (existingDecks.length === 0) {
         Alert.alert(
-          "Keine Decks",
-          "Du hast noch keine Decks. Es wird ein neues erstellt.",
+          t("scan.noDecks"),
+          t("scan.noDecksBody"),
           [{ text: "OK", onPress: handleSaveNewDeck }]
         );
         return;
@@ -952,7 +951,7 @@ export default function ScanScreen() {
       // Suche — Deck Nr. 9+ war als Ziel unerreichbar.
       setDeckPickerVisible(true);
     } catch {
-      Alert.alert(t(IMPORT_ERROR_TITLE_KEY), "Decks konnten nicht geladen werden.");
+      Alert.alert(t(IMPORT_ERROR_TITLE_KEY), t("scan.loadDecks"));
     }
   };
 
@@ -969,19 +968,19 @@ export default function ScanScreen() {
     // #411: An der Deck-Grenze wird „Neues Deck" nicht als funktionierende
     // Möglichkeit angeboten — der Hinweis steht direkt an der Schaltfläche,
     // damit die Nutzerin gleich ein bestehendes Deck wählt statt zu scheitern.
-    Alert.alert("Karten speichern", `${nonEmptyCards(cards).length} Karten speichern in:`, [
+    Alert.alert(t("scan.saveCards"), t("scan.where", { count: nonEmptyCards(cards).length }), [
       {
-        text: deckLimitReached ? `Neues Deck (${DECK_LIMIT_LABEL})` : "Neues Deck",
+        text: deckLimitReached ? `${t("library.newDeck")} (${t("scan.limit")})` : t("library.newDeck"),
         onPress: () => {
           if (deckLimitNotice) {
-            Alert.alert(DECK_LIMIT_LABEL, deckLimitNotice);
+            Alert.alert(t("scan.limit"), deckLimitNotice);
             return;
           }
           void handleSaveNewDeck();
         },
       },
-      { text: "Bestehendes Deck", onPress: handleSaveToExistingDeck },
-      { text: "Abbrechen", style: "cancel" },
+      { text: t("scan.existing"), onPress: handleSaveToExistingDeck },
+      { text: t("scan.costCancel"), style: "cancel" },
     ]);
   };
 
@@ -1003,13 +1002,12 @@ export default function ScanScreen() {
     // Gleiche Nachfrage wie beim Verwerfen der offenen Vorschau (startNewScan):
     // die gemerkten Karten sind genauso bezahlt.
     Alert.alert(
-      "Karten verwerfen?",
-      `Du hast ${storedDraft.cards.length} gemerkte Karten, die noch nicht gespeichert ` +
-        `sind. Wenn du sie verwirfst, sind sie weg — die Lernpunkte kommen nicht zurück.`,
+      t("scan.discardTitle"),
+      t("scan.discardDraft", { count: storedDraft.cards.length }),
       [
-        { text: "Abbrechen", style: "cancel" },
+        { text: t("scan.costCancel"), style: "cancel" },
         {
-          text: "Verwerfen",
+          text: t("scan.discard"),
           style: "destructive",
           onPress: () => {
             void clearScanDraft();
@@ -1027,12 +1025,11 @@ export default function ScanScreen() {
   const startNewScan = () => {
     if (!saved && cards.length > 0) {
       Alert.alert(
-        "Karten verwerfen?",
-        `Du hast ${cards.length} Karten, die noch nicht gespeichert sind. Wenn du neu ` +
-          `scannst, sind sie weg — die Lernpunkte kommen nicht zurück.`,
+        t("scan.discardTitle"),
+        t("scan.discardCurrent", { count: cards.length }),
         [
-          { text: "Abbrechen", style: "cancel" },
-          { text: "Verwerfen", style: "destructive", onPress: resetAll },
+          { text: t("scan.costCancel"), style: "cancel" },
+          { text: t("scan.discard"), style: "destructive", onPress: resetAll },
         ]
       );
       return;
@@ -1083,7 +1080,7 @@ export default function ScanScreen() {
                   fontWeight: typography.semibold,
                 }}
               >
-                Abbrechen
+                {t("scan.costCancel")}
               </Text>
             </TouchableOpacity>
           </View>
@@ -1142,7 +1139,7 @@ export default function ScanScreen() {
             value={editedText}
             onChangeText={setEditedText}
             maxLength={MAX_TEXT}
-            placeholder="Tippe oder füge hier deinen Lerntext ein..."
+            placeholder={t("scan.textPlaceholder")}
             placeholderTextColor={colors.textTertiary}
             style={{
               minHeight: 180,
@@ -1165,8 +1162,8 @@ export default function ScanScreen() {
             }}
           >
             {t("scan.charCount", {
-              current: editedText.length.toLocaleString("de-DE"),
-              max: MAX_TEXT.toLocaleString("de-DE"),
+              current: editedText.length.toLocaleString(i18n.language),
+              max: MAX_TEXT.toLocaleString(i18n.language),
             })}
           </Text>
 
@@ -1175,7 +1172,7 @@ export default function ScanScreen() {
             <TouchableOpacity
               onPress={() =>
                 setOriginalText(
-                  "Die Mitochondrien sind das Kraftwerk der Zelle. Sie erzeugen ATP durch oxidative Phosphorylierung. Die innere Membran ist stark gefaltet und bildet die Cristae."
+                  t("scan.example")
                 )
               }
               style={{
@@ -1191,7 +1188,7 @@ export default function ScanScreen() {
                   fontWeight: typography.medium,
                 }}
               >
-                Beispieltext laden
+                {t("scan.loadExample")}
               </Text>
             </TouchableOpacity>
           )}
@@ -1289,8 +1286,7 @@ export default function ScanScreen() {
               lineHeight: 22,
             }}
           >
-            Gib eine URL ein. Seitentitel und ausgewählter Text der Seite werden in
-            Karteikarten übernommen.
+            {t("scan.urlInstructions")}
           </Text>
 
           <TextInput
@@ -1299,7 +1295,7 @@ export default function ScanScreen() {
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType={Platform.OS === "ios" ? "url" : "default"}
-            placeholder="https://beispiel.de/artikel"
+            placeholder={t("scan.exampleUrl")}
             placeholderTextColor={colors.textTertiary}
             style={{
               borderWidth: 1,
@@ -1393,12 +1389,10 @@ export default function ScanScreen() {
                 fontWeight: typography.semibold,
               }}
             >
-              Unfertiger Import
+              {t("scan.unfinished")}
             </Text>
             <Text style={{ color: colors.textSecondary, fontSize: typography.sm }}>
-              {storedDraft.cards.length} erstellte{" "}
-              {storedDraft.cards.length === 1 ? "Karte wurde" : "Karten wurden"} noch nicht
-              gespeichert.
+              {t("scan.unsaved", { count: storedDraft.cards.length })}
             </Text>
             <View style={{ flexDirection: "row", gap: spacing.sm, marginTop: spacing.xs }}>
               <TouchableOpacity
@@ -1418,7 +1412,7 @@ export default function ScanScreen() {
                     fontSize: typography.sm,
                   }}
                 >
-                  Weitermachen
+                  {t("study.resume")}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -1433,7 +1427,7 @@ export default function ScanScreen() {
                 }}
               >
                 <Text style={{ color: colors.textSecondary, fontSize: typography.sm }}>
-                  Verwerfen
+                  {t("scan.discard")}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -1496,7 +1490,7 @@ export default function ScanScreen() {
                   fontWeight: typography.semibold,
                 }}
               >
-                {DECK_LIMIT_LABEL}
+                {t("scan.limit")}
               </Text>
               <Text style={{ color: colors.text, fontSize: typography.sm, lineHeight: 19 }}>
                 {deckLimitNotice}
@@ -1930,7 +1924,7 @@ export default function ScanScreen() {
                       fontSize: typography.sm,
                     }}
                   >
-                    {pdfPageCount ? `${pdfPageCount} Seiten importiert` : "PDF-Import"}
+                    {pdfPageCount ? t("scan.pages", { count: pdfPageCount }) : t("scan.pdfImport")}
                   </Text>
                 </View>
                 <FileText size={18} color={colors.textSecondary} />
@@ -1975,10 +1969,10 @@ export default function ScanScreen() {
                   color: colors.textSecondary,
                 }}
               >
-                {cards.length === 1 ? "1 Karte erstellt" : `${cards.length} Karten erstellt`}
+                {cards.length === 1 ? t("scan.createdOne") : t("scan.created", { count: cards.length })}
               </Text>
               <Text style={{ fontSize: typography.xs, color: colors.textTertiary }}>
-                Sieh sie dir an und ändere, was nicht passt — gespeichert wird erst danach.
+                {t("scan.review")}
               </Text>
             </View>
 
@@ -1998,7 +1992,7 @@ export default function ScanScreen() {
                 }}
               >
                 <Text style={{ fontSize: typography.sm, color: colors.text }}>
-                  Ohne KI erstellt — die Karten sind nur grob aufgeteilt.
+                  {t("scan.fallback")}
                 </Text>
               </View>
             ) : null}
@@ -2053,7 +2047,7 @@ export default function ScanScreen() {
                         {cards.length > 1 && (
                           <View
                             accessible
-                            accessibilityLabel={`Karte ${idx + 1} verschieben`}
+                            accessibilityLabel={t("scan.move", { number: idx + 1 })}
                             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                             // onTouchStart feuert vor der Responder-Vergabe und
                             // sagt dem geteilten Fänger, WELCHE Karte gezogen wird.
@@ -2072,7 +2066,7 @@ export default function ScanScreen() {
                             color: colors.textTertiary,
                           }}
                         >
-                          Karte {idx + 1}
+                          {t("scan.card")} {idx + 1}
                         </Text>
                       </View>
                       <TouchableOpacity
@@ -2080,7 +2074,7 @@ export default function ScanScreen() {
                         disabled={saving}
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                         accessibilityRole="button"
-                        accessibilityLabel={`Karte ${idx + 1} löschen`}
+                        accessibilityLabel={t("scan.delete", { number: idx + 1 })}
                       >
                         <Trash2 size={18} color={colors.textTertiary} />
                       </TouchableOpacity>
@@ -2106,7 +2100,7 @@ export default function ScanScreen() {
                         onChangeText={(value) => editCard(idx, "front", value)}
                         editable={!saving}
                         multiline
-                        placeholder="Frage"
+                        placeholder={t("scan.question")}
                         placeholderTextColor={colors.textTertiary}
                         style={{
                           fontWeight: typography.semibold,
@@ -2123,7 +2117,7 @@ export default function ScanScreen() {
                         onChangeText={(value) => editCard(idx, "back", value)}
                         editable={!saving}
                         multiline
-                        placeholder="Antwort"
+                        placeholder={t("scan.answer")}
                         placeholderTextColor={colors.textTertiary}
                         style={{
                           fontSize: typography.sm + 1,
@@ -2144,7 +2138,7 @@ export default function ScanScreen() {
                           color: colors.text,
                         }}
                       >
-                        {frontDisplay || media.primaryImage?.alt || "Bildkarte"}
+                        {frontDisplay || media.primaryImage?.alt || t("review.imageCard")}
                       </Text>
                       <Text
                         style={{
@@ -2169,7 +2163,7 @@ export default function ScanScreen() {
                         overflow: "hidden",
                       }}
                     >
-                      {cardTypeLabel(card.type)}
+                      {cardTypeLabel(card.type, i18n.language)}
                     </Text>
                     <Text
                       style={{
@@ -2182,7 +2176,7 @@ export default function ScanScreen() {
                         overflow: "hidden",
                       }}
                     >
-                      {difficultyLabel(card.difficulty)}
+                      {difficultyLabel(card.difficulty, i18n.language)}
                     </Text>
                   </View>
                   </View>
@@ -2216,7 +2210,7 @@ export default function ScanScreen() {
                     fontWeight: typography.semibold,
                   }}
                 >
-                  Karte hinzufügen
+                  {t("scan.add")}
                 </Text>
               </TouchableOpacity>
             )}
@@ -2246,7 +2240,7 @@ export default function ScanScreen() {
                     fontWeight: typography.bold,
                   }}
                 >
-                  Karten speichern
+                  {t("scan.saveCards")}
                 </Text>
               </TouchableOpacity>
             )}
@@ -2311,7 +2305,7 @@ export default function ScanScreen() {
                       fontWeight: typography.bold,
                     }}
                   >
-                    Jetzt lernen
+                    {t("scan.study")}
                   </Text>
                 </TouchableOpacity>
 
@@ -2341,7 +2335,7 @@ export default function ScanScreen() {
                       fontWeight: typography.semibold,
                     }}
                   >
-                    Deck öffnen
+                    {t("scan.open")}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -2369,7 +2363,7 @@ export default function ScanScreen() {
                   fontWeight: typography.semibold,
                 }}
               >
-                Neuen Scan starten
+                {t("scan.restart")}
               </Text>
             </TouchableOpacity>
           </View>

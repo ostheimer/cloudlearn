@@ -1,7 +1,9 @@
+import { resources } from "../i18n/resources";
 import React from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("react-i18next", () => ({ useTranslation: () => ({ i18n: { language: "de" }, t: (key: keyof typeof resources.de.translation) => resources.de.translation[key] }) }));
 vi.mock("react-native", () => ({
   ...Object.fromEntries(["KeyboardAvoidingView", "Modal", "ScrollView", "Text", "TextInput", "TouchableOpacity", "View"].map(name => [name, name])),
   Platform: { OS: "ios" }, Alert: { alert: vi.fn() },

@@ -91,10 +91,10 @@ async function generatePhoto() {
   expect(text(renderer.root)).toContain("1 Karte erstellt");
 }
 async function save() {
-  await press("Karten speichern");
+  await press(translate("scan.saveCards"));
   const choices = mocks.alert.mock.calls.at(-1)![2] as { text: string; onPress?: () => void }[];
-  await act(async () => choices.find(c => c.text === "Neues Deck")!.onPress!());
-  expect(text(renderer.root)).toContain("1 Karten gespeichert");
+  await act(async () => choices.find(c => c.text === translate("library.newDeck"))!.onPress!());
+  expect(text(renderer.root)).toContain(mocks.language === "de" ? "1 Karte gespeichert" : "1 card saved");
 }
 async function answer(label: string) {
   const choices = mocks.alert.mock.calls.at(-1)![2] as { text: string; onPress?: () => void }[];
@@ -158,7 +158,7 @@ describe("mounted Scan tab lifecycle", () => {
     await show(true);
     expect(text(renderer.root)).toContain("Lernmaterial erfassen");
     expect(button("Bild wählen")).toBeDefined();
-    expect(text(renderer.root)).not.toContain("Karten gespeichert");
+    expect(text(renderer.root)).not.toContain(mocks.language === "de" ? "Karte gespeichert" : "card saved");
     expect(text(renderer.root)).not.toContain("Foto-Test");
     expect(renderer.root.findAllByType("Image" as never)).toHaveLength(0);
     expect(mocks.listDecks).toHaveBeenCalledTimes(readsBeforeReturn + 1);
@@ -175,7 +175,7 @@ describe("mounted Scan tab lifecycle", () => {
     await show(false);
     await show(true);
     expect(text(renderer.root)).toContain("Lernmaterial erfassen");
-    expect(text(renderer.root)).not.toContain("Karten gespeichert");
+    expect(text(renderer.root)).not.toContain(mocks.language === "de" ? "Karte gespeichert" : "card saved");
     expect(button("Bild wählen")).toBeDefined();
   });
 
@@ -203,9 +203,9 @@ describe("mounted Scan tab lifecycle", () => {
     await show(true);
     await generatePhoto();
     mocks.createCard.mockRejectedValueOnce(new Error("offline"));
-    await press("Karten speichern");
+    await press(translate("scan.saveCards"));
     const choices = mocks.alert.mock.calls.at(-1)![2] as { text: string; onPress?: () => void }[];
-    await act(async () => choices.find(c => c.text === "Neues Deck")!.onPress!());
+    await act(async () => choices.find(c => c.text === translate("library.newDeck"))!.onPress!());
     await show(false);
     await show(true);
     expect(text(renderer.root)).toContain("1 Karte erstellt");
@@ -218,14 +218,14 @@ describe("mounted Scan tab lifecycle", () => {
     await generatePhoto();
     let complete!: () => void;
     mocks.createCard.mockReturnValueOnce(new Promise<void>(resolve => { complete = resolve; }));
-    await press("Karten speichern");
+    await press(translate("scan.saveCards"));
     const choices = mocks.alert.mock.calls.at(-1)![2] as { text: string; onPress?: () => void }[];
-    await act(async () => choices.find(c => c.text === "Neues Deck")!.onPress!());
+    await act(async () => choices.find(c => c.text === translate("library.newDeck"))!.onPress!());
     await show(false);
     await act(async () => complete());
     await show(true);
     expect(text(renderer.root)).toContain("Lernmaterial erfassen");
-    expect(text(renderer.root)).not.toContain("Karten gespeichert");
+    expect(text(renderer.root)).not.toContain(mocks.language === "de" ? "Karte gespeichert" : "card saved");
   });
 
   it("still allows an explicit new scan immediately after successful save", async () => {
@@ -234,7 +234,7 @@ describe("mounted Scan tab lifecycle", () => {
     await save();
     await press("Neuen Scan starten");
     expect(text(renderer.root)).toContain("Lernmaterial erfassen");
-    expect(text(renderer.root)).not.toContain("Karten gespeichert");
+    expect(text(renderer.root)).not.toContain(mocks.language === "de" ? "Karte gespeichert" : "card saved");
   });
 });
 
@@ -295,7 +295,7 @@ describe("#733 paid imports and preview safety", () => {
   it("keeps the last paid card until explicitly discarded", async () => {
     await show(true);
     await generatePhoto();
-    const deletion = renderer.root.findAllByType("TouchableOpacity" as never).find(n => n.props.accessibilityLabel === "Karte 1 löschen")!;
+    const deletion = renderer.root.findAllByType("TouchableOpacity" as never).find(n => n.props.accessibilityLabel === (mocks.language === "de" ? "Karte 1 löschen" : "Delete card 1"))!;
     await act(async () => deletion.props.onPress());
     expect(mocks.alert.mock.calls.at(-1)?.[0]).toBe(translate("scan.lastCardTitle"));
     expect(text(renderer.root)).toContain("1 Karte erstellt");
@@ -379,7 +379,7 @@ describe("#733 boundaries and repeated taps", () => {
     const { done } = await beginPress("Bild wählen");
     await answer("scan.costConfirm");
     await act(async () => { await done; });
-    const deleteFirst = () => renderer.root.findAllByType("TouchableOpacity" as never).find(n => n.props.accessibilityLabel === "Karte 1 löschen")!;
+    const deleteFirst = () => renderer.root.findAllByType("TouchableOpacity" as never).find(n => n.props.accessibilityLabel === (mocks.language === "de" ? "Karte 1 löschen" : "Delete card 1"))!;
     mocks.alert.mockClear();
     await act(async () => deleteFirst().props.onPress());
     expect(mocks.alert).not.toHaveBeenCalled();
@@ -410,7 +410,7 @@ describe("#733 localized controls after #760 integration", () => {
     await act(async () => { await done; });
     expect(input("scan.previewTitle").props.placeholder).toBe(translate("scan.previewTitlePlaceholder"));
     await act(async () => input("scan.previewTitle").props.onChangeText("Ökologie"));
-    const deletion = renderer.root.findAllByType("TouchableOpacity" as never).find(n => n.props.accessibilityLabel === "Karte 1 löschen")!;
+    const deletion = renderer.root.findAllByType("TouchableOpacity" as never).find(n => n.props.accessibilityLabel === (mocks.language === "de" ? "Karte 1 löschen" : "Delete card 1"))!;
     await act(async () => deletion.props.onPress());
     expect(mocks.alert.mock.calls.at(-1)?.[0]).toBe(translate("scan.lastCardTitle"));
     expect(mocks.alert.mock.calls.at(-1)?.[1]).toBe(translate("scan.lastCardBody"));
@@ -479,6 +479,17 @@ describe.each(["de", "en"] as const)("#766 mounted acceptance in %s", (language)
     expect(mocks.deductLp).toHaveBeenCalledExactlyOnceWith(cost);
   });
 
+  it("übersetzt die Vorschau, die Zielwahl und den gespeicherten Stand", async () => {
+    await show(true);
+    await approve("gallery");
+    expect(text(renderer.root)).toContain(language === "de" ? "1 Karte erstellt" : "1 card created");
+    await press(language === "de" ? "Karten speichern" : "Save cards");
+    await answer(language === "de" ? "Neues Deck" : "New deck");
+    expect(text(renderer.root)).toContain(language === "de" ? "1 Karte gespeichert" : "1 card saved");
+    expect(button(language === "de" ? "Jetzt lernen" : "Study now")).toBeDefined();
+    expect(mocks.createCard).toHaveBeenCalledOnce();
+  });
+
   it("edits and keeps the last card, saves a new deck once, then resets the saved result on return", async () => {
     await show(true);
     await approve("gallery");
@@ -488,7 +499,7 @@ describe.each(["de", "en"] as const)("#766 mounted acceptance in %s", (language)
     });
     await show(false);
     await show(true);
-    const deletion = renderer.root.findAllByType("TouchableOpacity" as never).find(n => n.props.accessibilityLabel === "Karte 1 löschen")!;
+    const deletion = renderer.root.findAllByType("TouchableOpacity" as never).find(n => n.props.accessibilityLabel === (mocks.language === "de" ? "Karte 1 löschen" : "Delete card 1"))!;
     await act(async () => deletion.props.onPress());
     expect(mocks.alert.mock.calls.at(-1)?.[1]).toBe(translate("scan.lastCardBody"));
     await answer("scan.keepLastCard");
@@ -500,7 +511,7 @@ describe.each(["de", "en"] as const)("#766 mounted acceptance in %s", (language)
     await show(false);
     await show(true);
     expect(button(translate("scan.galleryTitle"))).toBeDefined();
-    expect(text(renderer.root)).not.toContain("Karten gespeichert");
+    expect(text(renderer.root)).not.toContain(mocks.language === "de" ? "Karte gespeichert" : "card saved");
     expect(mocks.createCard).toHaveBeenCalledOnce();
   });
 
@@ -515,32 +526,32 @@ describe.each(["de", "en"] as const)("#766 mounted acceptance in %s", (language)
     mocks.pickPdf.mockResolvedValue({ canceled: false, assets: [{ name: "boundary.pdf", size: 3_000_000, base64: "a".repeat(4_000_000) }] });
     await approve("pdf");
     await act(async () => input("scan.previewTitle").props.onChangeText("Darf das Ziel nicht umbenennen"));
-    await press("Karten speichern");
-    await answer("Bestehendes Deck");
+    await press(translate("scan.saveCards"));
+    await answer("scan.existing");
     expect(text(renderer.root)).toContain(translate("scanSave.pickDeck"));
     await press("Vorhandenes Deck");
     expect(mocks.listCardsInDeck).toHaveBeenCalledWith("existing");
     expect(mocks.createDeck).not.toHaveBeenCalled();
     expect(mocks.createCard).toHaveBeenCalledExactlyOnceWith("local-test", "existing", expect.objectContaining({ front: "PDF question" }));
     expect(text(renderer.root)).toContain("Deck: Vorhandenes Deck");
-    expect(text(renderer.root)).toContain("1 Karten gespeichert");
+    expect(text(renderer.root)).toContain(mocks.language === "de" ? "1 Karte gespeichert" : "1 card saved");
   });
 
   it("restores a partial-save draft and inserts only the remaining card without creating another deck", async () => {
     mocks.loadScanDraft.mockResolvedValue({ cards: [{ front: "Gespeichert", back: "A" }, { front: "Offen", back: "B" }], deckTitle: "Entwurf", savedDeckId: "partial" });
     mocks.listCardsInDeck.mockResolvedValue({ cards: [{ front: "Gespeichert", back: "A" }] });
     await show(true);
-    await press("Weitermachen");
+    await press(translate("study.resume"));
     expect(input("scan.previewTitle").props.value).toBe("Entwurf");
     expect(input("scan.previewTitle").props.editable).toBe(false);
     expect(mocks.scanImage).not.toHaveBeenCalled();
     expect(mocks.consent).not.toHaveBeenCalled();
     await show(false);
     await show(true);
-    await press("Karten speichern");
-    await answer("Neues Deck");
+    await press(translate("scan.saveCards"));
+    await answer("library.newDeck");
     expect(mocks.createDeck).not.toHaveBeenCalled();
     expect(mocks.createCard).toHaveBeenCalledExactlyOnceWith("local-test", "partial", { front: "Offen", back: "B" });
-    expect(text(renderer.root)).toContain("2 Karten gespeichert");
+    expect(text(renderer.root)).toContain(language === "de" ? "2 Karten gespeichert" : "2 cards saved");
   });
 });

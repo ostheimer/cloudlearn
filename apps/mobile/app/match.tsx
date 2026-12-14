@@ -424,7 +424,7 @@ export default function MatchScreen() {
   if (loading) {
     return (
       <>
-        {screenHeader("Zuordnen", "Zurück")}
+        {screenHeader(t("deck.match"), t("study.back"))}
         <SafeAreaView
           style={{
             flex: 1,
@@ -443,7 +443,7 @@ export default function MatchScreen() {
   if (loadError) {
     return (
       <>
-        {screenHeader("Zuordnen", "Zurück")}
+        {screenHeader(t("deck.match"), t("study.back"))}
         <SafeAreaView
           style={{
             flex: 1,
@@ -462,7 +462,7 @@ export default function MatchScreen() {
               lineHeight: 24,
             }}
           >
-            Konnte nicht laden — bist du offline?
+            {t("match.loadError")}
           </Text>
           <TouchableOpacity
             onPress={loadCards}
@@ -475,7 +475,7 @@ export default function MatchScreen() {
             }}
           >
             <Text style={{ color: colors.text, fontWeight: typography.semibold }}>
-              Erneut versuchen
+              {t("study.retry")}
             </Text>
           </TouchableOpacity>
         </SafeAreaView>
@@ -486,7 +486,7 @@ export default function MatchScreen() {
   if (cards.filter((card) => matchTileTexts(card) !== null).length < 2) {
     return (
       <>
-        {screenHeader("Zuordnen", "Zurück")}
+        {screenHeader(t("deck.match"), t("study.back"))}
         <SafeAreaView
           style={{
             flex: 1,
@@ -506,7 +506,7 @@ export default function MatchScreen() {
               textAlign: "center",
             }}
           >
-            Zu wenige Karten
+            {t("quiz.tooFew")}
           </Text>
           <Text
             style={{
@@ -516,7 +516,7 @@ export default function MatchScreen() {
               textAlign: "center",
             }}
           >
-            Zum Zuordnen braucht das Deck mindestens 2 Karten.
+            {t("match.minimum")}
           </Text>
         </SafeAreaView>
       </>
@@ -527,7 +527,7 @@ export default function MatchScreen() {
   if (phase === "setup") {
     return (
       <>
-        {screenHeader(deckTitle ?? "Zuordnen", "Zurück")}
+        {screenHeader(deckTitle ?? t("deck.match"), t("study.back"))}
         <SafeAreaView
           edges={["bottom"]}
           style={{ flex: 1, backgroundColor: colors.background }}
@@ -563,10 +563,10 @@ export default function MatchScreen() {
                 }}
                 numberOfLines={2}
               >
-                {deckTitle ?? "Zuordnen"}
+                {deckTitle ?? t("deck.match")}
               </Text>
               <Text style={{ fontSize: typography.base, color: colors.textSecondary }}>
-                {pairCount} Paare zuordnen
+                {pairCount} {t("match.pairs")}
               </Text>
             </View>
 
@@ -593,7 +593,7 @@ export default function MatchScreen() {
                       color: colors.text,
                     }}
                   >
-                    Auf Zeit
+                    {t("match.timed")}
                   </Text>
                   <Text
                     style={{
@@ -603,8 +603,8 @@ export default function MatchScreen() {
                     }}
                   >
                     {timed
-                      ? "Stoppuhr läuft mit — schlag deine Bestzeit"
-                      : "Entspannt üben, ohne Zeitdruck"}
+                      ? t("match.best")
+                      : t("match.untimed")}
                   </Text>
                 </View>
                 <Switch
@@ -639,7 +639,7 @@ export default function MatchScreen() {
                       color: colors.textSecondary,
                     }}
                   >
-                    Deine Bestzeit
+                    {t("match.bestTime")}
                   </Text>
                   <Text
                     style={{
@@ -664,7 +664,7 @@ export default function MatchScreen() {
               />
               {source !== "all" && playable.length < 2 && (
                 <Text style={{ fontSize: typography.xs, color: colors.error }}>
-                  Mindestens 2 Karten für diese Auswahl nötig.
+                  {t("match.select")}
                 </Text>
               )}
             </View>
@@ -691,7 +691,7 @@ export default function MatchScreen() {
                   fontSize: typography.lg,
                 }}
               >
-                Starten
+                {t("study.start")}
               </Text>
             </TouchableOpacity>
           </ScrollView>
@@ -849,7 +849,7 @@ export default function MatchScreen() {
                           onPress={() => toggleCardStar(card.id, starredMap, setStarredMap)}
                           accessibilityRole="button"
                           accessibilityLabel={
-                            starredMap[card.id] ? "Markierung entfernen" : "Karte markieren"
+                            starredMap[card.id] ? t("review.removeStar") : t("review.starCard")
                           }
                           accessibilityState={{ selected: starredMap[card.id] ?? false }}
                           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -866,7 +866,7 @@ export default function MatchScreen() {
                             setEditingCardId(card.id);
                           }}
                           accessibilityRole="button"
-                          accessibilityLabel="Karte bearbeiten"
+                          accessibilityLabel={t("review.editCard")}
                           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                         >
                           <Pencil size={17} color={colors.textTertiary} />
@@ -924,7 +924,7 @@ export default function MatchScreen() {
   // Game board (playing)
   return (
     <>
-      {screenHeader(deckTitle ?? "Zuordnen", "Abbrechen")}
+      {screenHeader(deckTitle ?? t("deck.match"), t("deck.cancel"))}
       <SafeAreaView
         edges={["bottom"]}
         style={{ flex: 1, backgroundColor: colors.background }}
@@ -968,7 +968,7 @@ export default function MatchScreen() {
                       color: colors.textSecondary,
                     }}
                   >
-                    Üben
+                    {t("match.practice")}
                   </Text>
                 </>
               )}
@@ -979,7 +979,7 @@ export default function MatchScreen() {
                 color: colors.textSecondary,
               }}
             >
-              {matchedIds.size / 2} / {gameCards.length} Paare
+              {matchedIds.size / 2} / {gameCards.length} {t("match.pairCount")}
             </Text>
             <Text
               style={{
@@ -988,7 +988,7 @@ export default function MatchScreen() {
                 fontWeight: typography.semibold,
               }}
             >
-              {errors} Fehler
+              {errors} {t("match.mistakes")}
             </Text>
           </View>
 

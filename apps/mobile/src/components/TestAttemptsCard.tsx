@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { View, Text } from "react-native";
 import { CheckCircle2 } from "lucide-react-native";
 import { useColors, spacing, radius, typography, shadows } from "../theme";
@@ -28,6 +29,7 @@ export function TestAttemptsCard({
    *  genauer" darüber (Laras Entscheidung, #595). */
   selfGradedRate: number | null | undefined;
 }) {
+  const { t } = useTranslation();
   const colors = useColors();
 
   const cardStyle = {
@@ -52,7 +54,7 @@ export function TestAttemptsCard({
   const header = (
     <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.sm }}>
       <CheckCircle2 size={18} color={colors.primary} />
-      <Text style={titleStyle}>Prüfungen</Text>
+      <Text style={titleStyle}>{t("stats.exams")}</Text>
     </View>
   );
 
@@ -74,7 +76,7 @@ export function TestAttemptsCard({
           >
             <CheckCircle2 size={20} color={colors.textSecondary} />
           </View>
-          <Text style={{ ...titleStyle }}>Noch keine Prüfung gemacht</Text>
+          <Text style={{ ...titleStyle }}>{t("stats.noTests")}</Text>
           <Text
             style={{
               fontSize: typography.sm,
@@ -83,9 +85,7 @@ export function TestAttemptsCard({
               lineHeight: 20,
             }}
           >
-            Eine Prüfung misst ehrlicher als das Lernen mit Umdrehen — dort bewertest du
-            selbst, ob du es wusstest. Mach eine Prüfung, dann siehst du hier, wie du
-            wirklich abschneidest.
+            {t("stats.testHint")}
           </Text>
         </View>
       </View>
@@ -120,8 +120,8 @@ export function TestAttemptsCard({
           statt „0 %", solange nichts selbst bewertet wurde — dieselbe leere
           Datenlage zeigt der Kasten darüber auch als Strich (#595). */}
       <View style={{ flexDirection: "row", gap: spacing.sm }}>
-        {tile(`${examPct} %`, "in Prüfungen", scoreColor(examPct), false)}
-        {tile(selfPct != null ? `${selfPct} %` : "—", "selbst bewertet", colors.text, true)}
+        {tile(`${examPct} %`, t("stats.tests"), scoreColor(examPct), false)}
+        {tile(selfPct != null ? `${selfPct} %` : "—", t("stats.selfRated"), colors.text, true)}
       </View>
 
       {/* Ruhige Einordnung (kein Alarm), nur wenn die Prüfung wirklich tiefer liegt. */}
@@ -136,7 +136,7 @@ export function TestAttemptsCard({
             padding: spacing.md,
           }}
         >
-          Prüfungen sind anspruchsvoller — solche Unterschiede sind ganz normal.
+          {t("stats.harder")}
         </Text>
       )}
 
@@ -148,7 +148,7 @@ export function TestAttemptsCard({
             marginBottom: spacing.xs,
           }}
         >
-          {shown.length === 1 ? "Deine letzte Prüfung" : `Deine letzten ${shown.length} Prüfungen`}
+          {shown.length === 1 ? t("stats.lastTest") : t("stats.lastTests", { count: shown.length })}
         </Text>
         {shown.map((attempt, index) => {
           const pct = percent(attempt.correctCount, attempt.questionCount);
@@ -167,7 +167,7 @@ export function TestAttemptsCard({
             >
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text numberOfLines={1} style={{ fontSize: typography.base, color: colors.text }}>
-                  {attempt.deckTitle || "Ohne Deck"}
+                  {attempt.deckTitle || t("stats.noDeck")}
                 </Text>
                 <Text style={{ fontSize: typography.xs, color: colors.textSecondary }}>
                   {relativeDay(attempt.submittedAt)}

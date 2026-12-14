@@ -27,3 +27,9 @@ describe("difficultyLabel", () => {
     expect(difficultyLabel("unmoeglich")).toBe("unmoeglich");
   });
 });
+
+it("zeigt Typ und Schwierigkeit der Vorschau in der App-Sprache", () => {
+  expect(cardTypeLabel("basic", "en")).toBe("Question & answer");
+  expect(difficultyLabel("easy", "en")).toBe("Easy");
+  expect(cardTypeLabel("unknown", "en")).toBe("unknown");
+});

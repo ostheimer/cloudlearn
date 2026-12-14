@@ -132,7 +132,7 @@ async function finishWritten(answers: string[]) {
   for (let i = 0; i < answers.length; i++) {
     const input = renderer.root.findByType("TextInput" as never);
     await act(async () => input.props.onChangeText(answers[i]));
-    await press(i === answers.length - 1 ? "Abgeben" : "Weiter");
+    await press(i === answers.length - 1 ? translate("exam.submit") : translate("onboarding.next"));
   }
 }
 beforeEach(() => {
@@ -157,13 +157,13 @@ for (const language of ["de", "en"] as const) {
   describe(`mounted results ${language}`, () => {
     beforeEach(() => { mocks.language = language; });
     it("repeats only missed matching pairs, resets errors and reports the next round once", async () => {
-      await show(MatchScreen); await press("Starten"); await finishMatch();
+      await show(MatchScreen); await press(translate("study.start")); await finishMatch();
       expect(mocks.sendReview.mock.calls.map(([r]) => [r.cardId, r.rating, r.mode])).toEqual([["a", "again", "match"], ["b", "again", "match"], ["c", "good", "match"]]);
       const retry = translate("review.onlyWrong", { count: 2 });
       expect(button(retry)?.props.accessibilityRole).toBe("button");
       await press(retry);
-      expect(text(renderer.root)).toContain("0 / 2 Paare");
-      expect(text(renderer.root)).toContain("0 Fehler");
+      expect(text(renderer.root)).toContain(language === "de" ? "0 / 2 Paare" : "0 / 2 Pairs");
+      expect(text(renderer.root)).toContain(language === "de" ? "0 Fehler" : "0 Mistakes");
       expect(button("Vogel")).toBeUndefined();
       for (const c of cards.slice(0, 2)) { await press(c.front); await press(c.back); }
       expect(button(translate("review.onlyWrong", { count: 2 }))).toBeUndefined();
@@ -171,20 +171,20 @@ for (const language of ["de", "en"] as const) {
       expect(mocks.sendReview.mock.calls.slice(3).map(([r]) => [r.cardId, r.rating])).toEqual([["a", "good"], ["b", "good"]]);
       expect(mocks.earnLp.mock.calls).toEqual([["session", 3], ["session", 2]]);
       await press(translate("review.againAll"));
-      expect(text(renderer.root)).toContain("0 / 3 Paare");
+      expect(text(renderer.root)).toContain(language === "de" ? "0 / 3 Paare" : "0 / 3 Pairs");
     });
     it("has a shared green matching result without misses and reachable setup", async () => {
-      await show(MatchScreen); await press("Starten"); await finishMatch(false);
+      await show(MatchScreen); await press(translate("study.start")); await finishMatch(false);
       expectFrame();
       expect(button(translate("review.onlyWrong", { count: 0 }))).toBeUndefined();
       await press(language === "de" ? "Einstellungen" : "Settings");
-      expect(button("Starten")).toBeDefined();
+      expect(button(translate("study.start"))).toBeDefined();
     });
     it("repeats exam misses in the exam, excluding overridden answers, and keeps full retry separate", async () => {
       await show(TestScreen);
       const switches = renderer.root.findAllByType("Switch" as never);
       await act(async () => { switches[0]!.props.onValueChange(false); switches[1]!.props.onValueChange(false); });
-      await press("Test starten"); await finishWritten(["bad", "bad", "bird"]);
+      await press(translate("exam.start")); await finishWritten(["bad", "bad", "bird"]);
       expect(mocks.recordAttempt.mock.calls[0]![3]).toEqual([{ cardId: "a", correct: false }, { cardId: "b", correct: false }, { cardId: "c", correct: true }]);
       await press(translate("study.overrideCorrect")); // First question is overridden; only b remains.
       expectFrame();
@@ -192,7 +192,7 @@ for (const language of ["de", "en"] as const) {
       const retry = translate("review.onlyWrong", { count: 1 });
       await press(retry);
       expect(mocks.push).not.toHaveBeenCalled(); expect(mocks.reviewStart).not.toHaveBeenCalled();
-      expect(text(renderer.root)).toContain("Frage 1 von 1");
+      expect(text(renderer.root)).toContain(language === "de" ? "Frage 1 von 1" : "Question 1 of 1");
       expect(text(renderer.root)).toContain("Katze");
       expect(renderer.root.findByType("TextInput" as never).props.value).toBe("");
       await finishWritten(["cat"]);
@@ -200,16 +200,16 @@ for (const language of ["de", "en"] as const) {
       expect(mocks.sendReview).toHaveBeenCalledTimes(4);
       expect(mocks.earnLp).not.toHaveBeenCalled();
       await press(translate("review.againAll"));
-      expect(text(renderer.root)).toContain("Frage 1 von 3");
+      expect(text(renderer.root)).toContain(language === "de" ? "Frage 1 von 3" : "Question 1 of 3");
     });
     it("makes a one-card exam retry playable when only multiple choice was selected", async () => {
       await show(TestScreen);
       const switches = renderer.root.findAllByType("Switch" as never);
       await act(async () => { switches[0]!.props.onValueChange(false); switches[2]!.props.onValueChange(false); });
-      await press("Test starten");
+      await press(translate("exam.start"));
       for (let i = 0; i < cards.length; i++) {
         await press(i === 1 ? "dog" : cards[i]!.back);
-        await press(i === cards.length - 1 ? "Abgeben" : "Weiter");
+        await press(i === cards.length - 1 ? translate("exam.submit") : translate("onboarding.next"));
       }
       await press(translate("review.onlyWrong", { count: 1 }));
       expect(text(renderer.root)).toContain("Katze");
@@ -221,7 +221,7 @@ for (const language of ["de", "en"] as const) {
     it("keeps matching timing and result metrics when retrying the missed pairs", async () => {
       await show(MatchScreen);
       await act(async () => renderer.root.findByType("Switch" as never).props.onValueChange(true));
-      await press("Starten");
+      await press(translate("study.start"));
       await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
       await finishMatch();
       expectFrame();
@@ -238,7 +238,7 @@ for (const language of ["de", "en"] as const) {
       await show(TestScreen);
       const switches = renderer.root.findAllByType("Switch" as never);
       await act(async () => { switches[0]!.props.onValueChange(false); switches[1]!.props.onValueChange(false); });
-      await press("Test starten"); await finishWritten(["bad", "bad", "bird"]);
+      await press(translate("exam.start")); await finishWritten(["bad", "bad", "bird"]);
       const reported = mocks.sendReview.mock.calls.length;
       await press(translate("review.practiceMissed", { count: 2 }));
       expect(mocks.reviewStart).toHaveBeenLastCalledWith(cards.slice(0, 2).map(({ id, front, back }) => ({ id, front, back })));
@@ -250,11 +250,11 @@ for (const language of ["de", "en"] as const) {
       await show(TestScreen);
       const switches = renderer.root.findAllByType("Switch" as never);
       await act(async () => { switches[0]!.props.onValueChange(false); switches[1]!.props.onValueChange(false); switches[4]!.props.onValueChange(true); });
-      await press("Test starten");
+      await press(translate("exam.start"));
       expect(text(renderer.root)).toContain("1:30");
       await finishWritten(["bad", "bad", "bird"]);
       await press(translate("review.onlyWrong", { count: 2 }));
-      expect(text(renderer.root)).toContain("Frage 1 von 2");
+      expect(text(renderer.root)).toContain(language === "de" ? "Frage 1 von 2" : "Question 1 of 2");
       expect(text(renderer.root)).toContain("1:00");
       await finishWritten(["dog", "cat"]);
       expect(text(renderer.root)).toContain("100%");
@@ -293,7 +293,7 @@ for (const language of ["de", "en"] as const) {
       await show(TestScreen);
       const switches = renderer.root.findAllByType("Switch" as never);
       await act(async () => { switches[0]!.props.onValueChange(false); switches[1]!.props.onValueChange(false); });
-      await press("Test starten"); await finishWritten(["bad", "bad", "bad"]);
+      await press(translate("exam.start")); await finishWritten(["bad", "bad", "bad"]);
       expectFrame();
       expect(text(renderer.root)).toContain("0%");
       expect(button(translate("review.onlyWrong", { count: 3 }))).toBeDefined();
@@ -308,10 +308,10 @@ for (const language of ["de", "en"] as const) {
     it("repeats only quiz misses with the same mode and rearmed per-round LP accounting", async () => {
       await show(QuizScreen);
       await act(async () => renderer.root.findAllByType("Switch" as never)[0]!.props.onValueChange(false));
-      await press("Starten");
+      await press(translate("study.start"));
       for (let i = 0; i < cards.length; i++) {
         await press(i === 2 ? `B${translate("quiz.falseLabel")}` : `A${translate("quiz.trueLabel")}`);
-        await press(i === cards.length - 1 ? "Ergebnis" : "Weiter");
+        await press(i === cards.length - 1 ? translate("quiz.result") : translate("onboarding.next"));
       }
       expectFrame();
       expect(text(renderer.root)).toContain("33%");
@@ -319,7 +319,7 @@ for (const language of ["de", "en"] as const) {
       await press(translate("review.onlyWrong", { count: 2 }));
       for (let i = 0; i < 2; i++) {
         await press(`B${translate("quiz.falseLabel")}`);
-        await press(i === 1 ? "Ergebnis" : "Weiter");
+        await press(i === 1 ? translate("quiz.result") : translate("onboarding.next"));
       }
       expect(mocks.sendReview.mock.calls.slice(3).map(([r]) => [r.cardId, r.rating, r.mode])).toEqual([["a", "good", "quiz"], ["b", "good", "quiz"]]);
       expect(mocks.earnLp.mock.calls).toEqual([["session", 3], ["session", 2]]);
@@ -329,11 +329,11 @@ for (const language of ["de", "en"] as const) {
     it("uses the shared green quiz frame with score and all-repeat still working", async () => {
       await show(QuizScreen);
       await act(async () => renderer.root.findAllByType("Switch" as never)[0]!.props.onValueChange(false));
-      await press("Starten");
+      await press(translate("study.start"));
       for (let i = 0; i < cards.length; i++) {
         // The generated true/false pairing is false with this deterministic random source.
         await press(`A${translate("quiz.trueLabel")}`);
-        await press(i === cards.length - 1 ? "Ergebnis" : "Weiter");
+        await press(i === cards.length - 1 ? translate("quiz.result") : translate("onboarding.next"));
       }
       expectFrame();
       expect(text(renderer.root)).toContain("0%");

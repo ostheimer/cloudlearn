@@ -146,6 +146,7 @@ export default function LearnScreen({
 } = {}) {
   const router = useRouter();
   const c = useColors();
+  const { t } = useTranslation();
   const userId = useSessionStore((state) => state.userId);
 
   if (!userId) {
@@ -153,8 +154,8 @@ export default function LearnScreen({
       <SafeAreaView style={{ flex: 1, backgroundColor: c.background }}>
         <View style={{ flex: 1, justifyContent: "center", padding: spacing.xl }}>
           <AuthPromptCard
-            title="Lernen nach dem Login"
-            body="Sobald du dich anmeldest, laden wir deine fälligen Karten, speichern deinen Fortschritt und synchronisieren deine Lernstände."
+            title={t("review.guestTitle")}
+            body={t("review.guestBody")}
             onPress={() => router.push("/auth")}
           />
         </View>
@@ -397,7 +398,7 @@ function AuthenticatedLearnScreen({
       const resumed = initialProgress && source
         ? resolveSessionResume(initialProgress, filtered, source, fetched)
         : null;
-      if (initialProgress && !resumed) throw new Error("Die gespeicherte Runde ist nicht mehr verfügbar.");
+      if (initialProgress && !resumed) throw new Error(t("review.expired"));
       const loaded = resumed?.cards ?? (deckId ? filtered : groupCardsByDeck(filtered));
       if (loaded.length > 0) {
         const starMap: Record<string, boolean> = {};
@@ -429,7 +430,7 @@ function AuthenticatedLearnScreen({
     } finally {
       setLoading(false);
     }
-  }, [userId, deckId, source, wobblyIds, start, initialIndex, initialResults, initialProgress]);
+  }, [userId, deckId, source, wobblyIds, start, initialIndex, initialResults, initialProgress, t]);
 
   // ─── Remember where a deck session was interrupted ───────────────────────
   // Only in deck mode: the global tab studies whatever is due today, so a
@@ -1239,7 +1240,7 @@ function AuthenticatedLearnScreen({
                       pointerEvents="none"
                     >
                       <Text style={{ color: "#fff", fontWeight: typography.extrabold, fontSize: 32, letterSpacing: 2 }}>
-                        NOCHMAL
+                        {t("study.swipeAgain")}
                       </Text>
                     </Animated.View>
 
@@ -1260,7 +1261,7 @@ function AuthenticatedLearnScreen({
                       pointerEvents="none"
                     >
                       <Text style={{ color: "#fff", fontWeight: typography.extrabold, fontSize: 32, letterSpacing: 2 }}>
-                        GEWUSST
+                        {t("study.swipeKnown")}
                       </Text>
                     </Animated.View>
 
@@ -1307,7 +1308,7 @@ function AuthenticatedLearnScreen({
                           fontSize: typography.xxl, fontWeight: typography.semibold,
                           textAlign: "center", color: c.text, lineHeight: 36,
                         }}>
-                          {frontParsed.display || frontImage?.alt || "Bildkarte"}
+                          {frontParsed.display || frontImage?.alt || t("review.imageCard")}
                         </Text>
                         {!revealed && (
                           <Text style={{ marginTop: spacing.xl, color: c.textTertiary, fontSize: typography.base }}>
@@ -1403,10 +1404,10 @@ function AuthenticatedLearnScreen({
 
               {/* Rating buttons */}
               <View style={{ flexDirection: "row", gap: spacing.sm }}>
-                {ratingButton("Nochmal", "again", c.ratingAgain)}
-                {ratingButton("Schwer", "hard", c.ratingHard)}
-                {ratingButton("Gut", "good", c.ratingGood)}
-                {ratingButton("Leicht", "easy", c.ratingEasy)}
+                {ratingButton(t("review.rateAgain"), "again", c.ratingAgain)}
+                {ratingButton(t("review.rateHard"), "hard", c.ratingHard)}
+                {ratingButton(t("review.rateGood"), "good", c.ratingGood)}
+                {ratingButton(t("review.rateEasy"), "easy", c.ratingEasy)}
               </View>
 
               {/* Bottom row: back arrow, hint, speaker + star — pushed to bottom */}
@@ -1450,7 +1451,7 @@ function AuthenticatedLearnScreen({
                   <TouchableOpacity
                     onPress={toggleStar}
                     accessibilityRole="button"
-                    accessibilityLabel={isStarred ? "Markierung entfernen" : "Karte markieren"}
+                    accessibilityLabel={isStarred ? t("review.removeStar") : t("review.starCard")}
                     accessibilityState={{ selected: isStarred }}
                     activeOpacity={0.6}
                     hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
@@ -1464,7 +1465,7 @@ function AuthenticatedLearnScreen({
                       setEditingCard(true);
                     }}
                     accessibilityRole="button"
-                    accessibilityLabel="Karte bearbeiten"
+                    accessibilityLabel={t("review.editCard")}
                     activeOpacity={0.6}
                     hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
                     style={{ width: 44, height: 44, justifyContent: "center", alignItems: "center" }}

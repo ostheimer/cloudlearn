@@ -18,3 +18,9 @@ describe("dailyGoalLine", () => {
     expect(dailyGoalLine(10, 15)).toBe("Tagesziel: 15/10 Karten — geschafft!");
   });
 });
+
+it("zeigt den Tagesfortschritt auch auf Englisch", () => {
+  expect(dailyGoalLine(30, 28, "en")).toBe("Daily goal: 28/30 cards — 2 to go");
+  expect(dailyGoalLine(30, 30, "en")).toBe("Daily goal: 30/30 cards — done!");
+  expect(dailyGoalLine(0, 0, "en")).toBeNull();
+});

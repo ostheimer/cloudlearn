@@ -123,12 +123,12 @@ export default function HomeScreen() {
 
   const handleRepair = useCallback(() => {
     Alert.alert(
-      "Streak zurückholen?",
+      t("home.restore"),
       streakRepairPrompt(lpBalance, repairCost, repairBrokenStreak),
       [
-        { text: "Abbrechen", style: "cancel" },
+        { text: t("deck.cancel"), style: "cancel" },
         {
-          text: "Zurückholen",
+          text: t("home.recover"),
           onPress: async () => {
             setRepairing(true);
             try {
@@ -137,19 +137,19 @@ export default function HomeScreen() {
             } catch (err) {
               // The server owns price, window and eligibility; translate its codes.
               const message = isApiError(err) && err.code === "INSUFFICIENT_LP"
-                ? "Dafür reichen deine LP noch nicht."
+                ? t("home.insufficient")
                 : isApiError(err) && err.code === "NO_REPAIR"
-                  ? "Diese Reparatur ist nicht mehr möglich."
-                  : "Zurückholen fehlgeschlagen. Versuch es später noch einmal.";
+                  ? t("home.expired")
+                  : t("home.failure");
               // Bei leerem Konto einen Weg anbieten statt nur „reicht nicht"
               // (#611) — der Laden zeigt, wie man Punkte bekommt.
               if (isApiError(err) && err.code === "INSUFFICIENT_LP") {
-                Alert.alert("Streak-Reparatur", message, [
-                  { text: "Später", style: "cancel" },
-                  { text: "Lernpunkte holen", onPress: () => router.push("/lp-store") },
+                Alert.alert(t("home.repair"), message, [
+                  { text: t("home.later"), style: "cancel" },
+                  { text: t("home.points"), onPress: () => router.push("/lp-store") },
                 ]);
               } else {
-                Alert.alert("Streak-Reparatur", message);
+                Alert.alert(t("home.repair"), message);
               }
               loadHomeData();
             } finally {
@@ -159,7 +159,7 @@ export default function HomeScreen() {
         },
       ]
     );
-  }, [repairCost, repairBrokenStreak, loadHomeData]);
+  }, [repairCost, repairBrokenStreak, loadHomeData, lpBalance, router, t]);
   const reviewsToday = stats?.reviewsToday ?? 0;
   const dailyGoal = stats?.dailyGoal ?? 30;
   const dailyProgress = dailyGoal > 0 ? Math.min(reviewsToday / dailyGoal, 1) : 0;
@@ -199,10 +199,10 @@ export default function HomeScreen() {
   );
   const shownDeckLabel =
     shownDeck?.source === "used"
-      ? "Zuletzt genutzt"
+      ? t("home.lastUsed")
       : shownDeck?.source === "studied"
-        ? "Zuletzt gelernt"
-        : "Zuletzt geändert";
+        ? t("home.lastStudied")
+        : t("home.lastChanged");
 
   if (!userId) {
     return (
@@ -238,7 +238,7 @@ export default function HomeScreen() {
                 color: colors.textSecondary,
               }}
             >
-              Foto — Flashcards — Wissen
+              {t("auth.tagline")}
             </Text>
           </View>
 
@@ -267,7 +267,7 @@ export default function HomeScreen() {
                   color: colors.text,
                 }}
               >
-                Erst mal ausprobieren
+                {t("home.guest")}
               </Text>
               <Text
                 style={{
@@ -276,8 +276,7 @@ export default function HomeScreen() {
                   lineHeight: 22,
                 }}
               >
-                Drei Beispielkarten zum Durchwischen — ohne Konto, ohne Anmeldung. Gespeichert
-                wird dabei nichts.
+                {t("home.guestBody")}
               </Text>
             </View>
             <View
@@ -299,15 +298,15 @@ export default function HomeScreen() {
                   fontWeight: typography.bold,
                 }}
               >
-                Beispielkarten lernen
+                {t("home.demo")}
               </Text>
             </View>
           </TouchableOpacity>
 
           <AuthPromptCard
-            title="Mit Konto geht mehr"
-            body="Eigene Karten aus Fotos und PDFs, dein Lernfortschritt und alle Geräte synchron — dafür brauchst du ein Konto."
-            ctaLabel="Anmelden oder registrieren"
+            title={t("home.account")}
+            body={t("home.accountBody")}
+            ctaLabel={t("home.signIn")}
             onPress={() => router.push("/auth")}
           />
 
@@ -316,17 +315,17 @@ export default function HomeScreen() {
               {
                 icon: <ScanLine size={20} color={colors.primary} />,
                 title: "Scan",
-                body: "Fotos, PDFs und Texte werden nach dem Login zu Karten.",
+                body: t("home.scanHint"),
               },
               {
                 icon: <BookOpen size={20} color={colors.primary} />,
                 title: "Decks",
-                body: "Decks und Ordner synchronisieren wir mit deinem Konto.",
+                body: t("home.libraryHint"),
               },
               {
                 icon: <Brain size={20} color={colors.primary} />,
-                title: "Lernen",
-                body: "Später kannst du deinen Fortschritt über alle Geräte mitnehmen.",
+                title: t("home.study"),
+                body: t("home.progress"),
               },
             ].map((item) => (
               <View
@@ -415,7 +414,7 @@ export default function HomeScreen() {
                 marginTop: spacing.xs,
               }}
             >
-              Foto — Karte — Wissen
+              {t("home.slogan")}
             </Text>
           </View>
           <LpBadge onPress={() => router.push("/lp-store")} />
@@ -460,7 +459,7 @@ export default function HomeScreen() {
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={{ fontSize: typography.base, fontWeight: typography.bold, color: colors.text }}>
-                      Streak gerissen
+                      {t("home.lost")}
                     </Text>
                     <Text style={{ fontSize: typography.sm, color: colors.textSecondary, marginTop: 2 }}>
                       {/* Preis UND Kontostand direkt im Banner (#611): Vorher
@@ -502,7 +501,7 @@ export default function HomeScreen() {
                           color: canAffordRepair ? colors.textInverse : colors.textSecondary,
                         }}
                       >
-                        Für {repairCost} LP zurückholen
+                        {t("home.restoreCost", { cost: repairCost })}
                       </Text>
                     </>
                   )}
@@ -521,7 +520,7 @@ export default function HomeScreen() {
                     }}
                   >
                     <Text style={{ fontSize: typography.base, fontWeight: typography.bold, color: colors.primary }}>
-                      Lernpunkte holen
+                      {t("home.points")}
                     </Text>
                   </TouchableOpacity>
                 ) : null}
@@ -577,7 +576,7 @@ export default function HomeScreen() {
                     color: fireBurning ? colors.warning : colors.textTertiary,
                   }}
                 >
-                  {streak} {streak === 1 ? "Tag" : "Tage"}
+                  {streak} {streak === 1 ? t("home.day") : t("home.days")}
                 </Text>
                 <Text
                   style={{
@@ -587,10 +586,10 @@ export default function HomeScreen() {
                   }}
                 >
                   {streak === 0
-                    ? "Starte deinen Streak!"
+                    ? t("home.streak")
                     : !reviewedToday
-                      ? "Lerne heute, um deinen Streak zu halten!"
-                      : "Weiter so!"}
+                      ? t("home.keep")
+                      : t("home.encouragement")}
                 </Text>
               </View>
               {streakFreezes > 0 ? (
@@ -648,10 +647,10 @@ export default function HomeScreen() {
                 <Users size={20} color={colors.warning} />
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: typography.sm, fontWeight: typography.semibold, color: colors.text }}>
-                    {waitingPartner.displayName} hat heute gelernt
+                    {waitingPartner.displayName} {t("home.friendStudied")}
                   </Text>
                   <Text style={{ fontSize: typography.xs, color: colors.textSecondary, marginTop: 1 }}>
-                    Lern auch du, damit eure Flamme weiterbrennt
+                    {t("home.join")}
                   </Text>
                 </View>
                 <ChevronRight size={18} color={colors.textTertiary} />
@@ -689,7 +688,7 @@ export default function HomeScreen() {
                       color: colors.text,
                     }}
                   >
-                    Tagesziel
+                    {t("home.goal")}
                   </Text>
                 </View>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.xs }}>
@@ -700,7 +699,7 @@ export default function HomeScreen() {
                       color: dailyProgress >= 1 ? colors.success : colors.primary,
                     }}
                   >
-                    {reviewsToday}/{dailyGoal} Karten
+                    {reviewsToday}/{dailyGoal} {t("library.cards")}
                   </Text>
                   <ChevronRight size={16} color={colors.textTertiary} />
                 </View>
@@ -777,7 +776,7 @@ export default function HomeScreen() {
                     marginTop: 2,
                   }}
                 >
-                  Freunde
+                  {t("home.friends")}
                 </Text>
                 <View
                   style={{
@@ -795,7 +794,7 @@ export default function HomeScreen() {
                       color: colors.primary,
                     }}
                   >
-                    Öffnen  ›
+                    {t("home.open")}
                   </Text>
                 </View>
               </TouchableOpacity>
@@ -867,7 +866,7 @@ export default function HomeScreen() {
                       color: dueCount > 0 ? colors.warning : colors.primary,
                     }}
                   >
-                    {dueCount > 0 ? `${dueCount} fällig  ›` : "Bibliothek  ›"}
+                    {dueCount > 0 ? t("home.dueCount", { count: dueCount }) : t("home.library")}
                   </Text>
                 </TouchableOpacity>
               </TouchableOpacity>
@@ -922,7 +921,7 @@ export default function HomeScreen() {
                     marginTop: 2,
                   }}
                 >
-                  Genauigkeit
+                  {t("home.accuracy")}
                 </Text>
                 <Text
                   style={{
@@ -930,7 +929,7 @@ export default function HomeScreen() {
                     color: colors.textTertiary,
                   }}
                 >
-                  letzte {accuracyWindowDays} Tage
+                  {t("home.accuracyWindow", { days: accuracyWindowDays })}
                 </Text>
                 <View
                   style={{
@@ -948,7 +947,7 @@ export default function HomeScreen() {
                       color: colors.primary,
                     }}
                   >
-                    Statistik  ›
+                    {t("home.statistics")}
                   </Text>
                 </View>
               </TouchableOpacity>
@@ -1112,7 +1111,7 @@ export default function HomeScreen() {
                     fontWeight: typography.bold,
                   }}
                 >
-                  Neuen Text scannen
+                  {t("home.newScan")}
                 </Text>
               </TouchableOpacity>
             </View>

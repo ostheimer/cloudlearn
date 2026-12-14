@@ -455,7 +455,7 @@ export default function QuizScreen() {
         <Stack.Screen
           options={{
             title: "Multiple Choice",
-            headerBackTitle: "Zurück",
+            headerBackTitle: t("study.back"),
             headerTintColor: colors.primary,
             headerStyle: { backgroundColor: colors.background },
           }}
@@ -481,7 +481,7 @@ export default function QuizScreen() {
         <Stack.Screen
           options={{
             title: "Multiple Choice",
-            headerBackTitle: "Zurück",
+            headerBackTitle: t("study.back"),
             headerTintColor: colors.primary,
             headerStyle: { backgroundColor: colors.background },
           }}
@@ -531,7 +531,7 @@ export default function QuizScreen() {
         <Stack.Screen
           options={{
             title: "Multiple Choice",
-            headerBackTitle: "Zurück",
+            headerBackTitle: t("study.back"),
             headerTintColor: colors.primary,
             headerStyle: { backgroundColor: colors.background },
           }}
@@ -555,7 +555,7 @@ export default function QuizScreen() {
               textAlign: "center",
             }}
           >
-            Zu wenige Karten
+            {t("quiz.tooFew")}
           </Text>
           <Text
             style={{
@@ -565,7 +565,7 @@ export default function QuizScreen() {
               textAlign: "center",
             }}
           >
-            Für Multiple Choice braucht das Deck mindestens 2 Karten.
+            {t("quiz.needTwo")}
           </Text>
         </SafeAreaView>
       </>
@@ -615,7 +615,7 @@ export default function QuizScreen() {
         <Stack.Screen
           options={{
             title: deckTitle ?? "Multiple Choice",
-            headerBackTitle: "Zurück",
+            headerBackTitle: t("study.back"),
             headerTintColor: colors.primary,
             headerStyle: { backgroundColor: colors.background },
           }}
@@ -654,7 +654,7 @@ export default function QuizScreen() {
                 {deckTitle ?? "Multiple Choice"}
               </Text>
               <Text style={{ fontSize: typography.base, color: colors.textSecondary }}>
-                Antwort aus Optionen wählen
+                {t("deck.choose")}
               </Text>
             </View>
 
@@ -671,7 +671,7 @@ export default function QuizScreen() {
                   marginBottom: spacing.md,
                 }}
               >
-                Abgefragte Richtung
+                {t("study.direction")}
               </Text>
               <View style={{ flexDirection: "row", alignItems: "center" }}>
                 <Text
@@ -683,7 +683,7 @@ export default function QuizScreen() {
                     color: colors.text,
                   }}
                 >
-                  {reverse ? "Rückseite" : "Vorderseite"}
+                  {reverse ? t("study.backSide") : t("study.frontSide")}
                 </Text>
                 <View style={{ width: 44, alignItems: "center" }}>
                   <ArrowRight size={22} color={colors.primary} />
@@ -697,7 +697,7 @@ export default function QuizScreen() {
                     color: colors.text,
                   }}
                 >
-                  {reverse ? "Vorderseite" : "Rückseite"}
+                  {reverse ? t("study.frontSide") : t("study.backSide")}
                 </Text>
               </View>
               <Text
@@ -708,7 +708,7 @@ export default function QuizScreen() {
                   marginTop: spacing.md,
                 }}
               >
-                Richtung tauschen
+                {t("study.swap")}
               </Text>
             </TouchableOpacity>
 
@@ -724,10 +724,10 @@ export default function QuizScreen() {
                   marginBottom: spacing.xs,
                 }}
               >
-                Fragetypen
+                {t("quiz.types")}
               </Text>
               {typeRow("Multiple Choice", typeMC, setTypeMC)}
-              {typeRow("Wahr / Falsch", typeTF, setTypeTF, false)}
+              {typeRow(t("quiz.boolean"), typeTF, setTypeTF, false)}
               {!anyType && (
                 <Text
                   style={{
@@ -736,7 +736,7 @@ export default function QuizScreen() {
                     marginTop: spacing.xs,
                   }}
                 >
-                  Mindestens ein Typ muss an sein.
+                  {t("quiz.chooseType")}
                 </Text>
               )}
             </View>
@@ -752,7 +752,7 @@ export default function QuizScreen() {
             />
             {source !== "all" && pool.length < 2 && (
               <Text style={{ fontSize: typography.xs, color: colors.error }}>
-                Für diese Auswahl sind mindestens 2 Karten nötig.
+                {t("quiz.needSelection")}
               </Text>
             )}
 
@@ -778,7 +778,7 @@ export default function QuizScreen() {
                   fontSize: typography.lg,
                 }}
               >
-                Starten
+                {t("study.start")}
               </Text>
             </TouchableOpacity>
           </ScrollView>
@@ -794,7 +794,7 @@ export default function QuizScreen() {
         <Stack.Screen
           options={{
             title: t("study.result"),
-            headerBackTitle: "Zurück",
+            headerBackTitle: t("study.back"),
             headerTintColor: colors.primary,
             headerStyle: { backgroundColor: colors.background },
           }}
@@ -943,7 +943,7 @@ export default function QuizScreen() {
       <Stack.Screen
         options={{
           title: deckTitle ?? "Multiple Choice",
-          headerBackTitle: "Abbrechen",
+          headerBackTitle: t("deck.cancel"),
           headerTintColor: colors.primary,
           headerStyle: { backgroundColor: colors.background },
         }}
@@ -969,7 +969,7 @@ export default function QuizScreen() {
                   fontWeight: typography.medium,
                 }}
               >
-                Frage {currentIdx + 1} von {questions.length}
+                {t("quiz.progress", { current: currentIdx + 1, total: questions.length })}
               </Text>
               <Text
                 style={{
@@ -978,7 +978,7 @@ export default function QuizScreen() {
                   fontWeight: typography.semibold,
                 }}
               >
-                {correctCount} richtig
+                {t("quiz.numCorrect", { count: correctCount })}
               </Text>
             </View>
             <View
@@ -1022,7 +1022,7 @@ export default function QuizScreen() {
                   setEditingCard(true);
                 }}
                 accessibilityRole="button"
-                accessibilityLabel="Karte bearbeiten"
+                accessibilityLabel={t("review.editCard")}
                 activeOpacity={0.6}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 style={{ position: "absolute", top: spacing.lg, left: spacing.lg }}
@@ -1035,7 +1035,7 @@ export default function QuizScreen() {
                 onPress={() => toggleCardStar(question.cardId, starredMap, setStarredMap)}
                 accessibilityRole="button"
                 accessibilityLabel={
-                  starredMap[question.cardId] ? "Markierung entfernen" : "Karte markieren"
+                  starredMap[question.cardId] ? t("review.removeStar") : t("review.starCard")
                 }
                 accessibilityState={{ selected: starredMap[question.cardId] ?? false }}
                 activeOpacity={0.6}
@@ -1079,8 +1079,8 @@ export default function QuizScreen() {
                 {question!.type === "mc"
                   ? t("quiz.mode.mc", { defaultValue: "MULTIPLE CHOICE" })
                   : question!.type === "imageMc"
-                  ? t("quiz.mode.image", { defaultValue: "BILD QUIZ" })
-                  : t("quiz.mode.tf", { defaultValue: "WAHR / FALSCH" })}
+                  ? t("quiz.mode.image", { defaultValue: t("quiz.image") })
+                  : t("quiz.mode.tf", { defaultValue: t("quiz.tf") })}
               </Text>
             </View>
 
@@ -1303,7 +1303,7 @@ export default function QuizScreen() {
                     fontWeight: typography.bold,
                   }}
                 >
-                  {currentIdx + 1 >= questions.length ? "Ergebnis" : "Weiter"}
+                  {currentIdx + 1 >= questions.length ? t("quiz.result") : t("onboarding.next")}
                 </Text>
                 <ArrowRight size={18} color={colors.textInverse} />
               </TouchableOpacity>
@@ -1313,7 +1313,7 @@ export default function QuizScreen() {
       </SafeAreaView>
       <CardEditor
         visible={editingCard}
-        notice="Änderungen gelten ab der nächsten Runde. Die aktuelle Frage und ihre Antworten bleiben unverändert."
+        notice={t("quiz.editNotice")}
         card={
           question
             ? (() => {

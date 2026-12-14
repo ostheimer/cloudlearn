@@ -636,7 +636,7 @@ export default function ClozeScreen() {
     <Stack.Screen
       options={{
         title,
-        headerBackTitle: "Zurück",
+        headerBackTitle: t("study.back"),
         headerTintColor: colors.primary,
         headerStyle: { backgroundColor: colors.background },
       }}
@@ -646,7 +646,7 @@ export default function ClozeScreen() {
   if (loading) {
     return (
       <>
-        {screenHeader("Lückentext")}
+        {screenHeader(t("deck.cloze"))}
         <SafeAreaView
           style={{
             flex: 1,
@@ -665,7 +665,7 @@ export default function ClozeScreen() {
   if (loadError) {
     return (
       <>
-        {screenHeader("Lückentext")}
+        {screenHeader(t("deck.cloze"))}
         <SafeAreaView
           style={{
             flex: 1,
@@ -708,7 +708,7 @@ export default function ClozeScreen() {
   if (allCards.length === 0) {
     return (
       <>
-        {screenHeader("Lückentext")}
+        {screenHeader(t("deck.cloze"))}
         <SafeAreaView
           style={{
             flex: 1,
@@ -727,7 +727,7 @@ export default function ClozeScreen() {
               textAlign: "center",
             }}
           >
-            Dieses Deck hat keine Karten, bei denen man etwas eintippen kann.
+            {t("cloze.empty")}
           </Text>
         </SafeAreaView>
       </>
@@ -736,12 +736,12 @@ export default function ClozeScreen() {
 
   // Setup — choose strict checking and which side is asked
   if (phase === "setup") {
-    const leftSide = reverse ? "Rückseite" : "Vorderseite";
-    const rightSide = reverse ? "Vorderseite" : "Rückseite";
+    const leftSide = reverse ? t("study.backSide") : t("study.frontSide");
+    const rightSide = reverse ? t("study.frontSide") : t("study.backSide");
 
     return (
       <>
-        {screenHeader(deckTitle ?? "Lückentext")}
+        {screenHeader(deckTitle ?? t("deck.cloze"))}
         <SafeAreaView
           edges={["bottom"]}
           style={{ flex: 1, backgroundColor: colors.background }}
@@ -777,10 +777,10 @@ export default function ClozeScreen() {
                 }}
                 numberOfLines={2}
               >
-                {deckTitle ?? "Lückentext"}
+                {deckTitle ?? t("deck.cloze")}
               </Text>
               <Text style={{ fontSize: typography.base, color: colors.textSecondary }}>
-                Antwort eintippen
+                {t("cloze.type")}
               </Text>
             </View>
 
@@ -807,7 +807,7 @@ export default function ClozeScreen() {
                       color: colors.text,
                     }}
                   >
-                    Genau prüfen
+                    {t("cloze.exact")}
                   </Text>
                   <Text
                     style={{
@@ -817,8 +817,8 @@ export default function ClozeScreen() {
                     }}
                   >
                     {strict
-                      ? "Groß/klein und Akzente zählen"
-                      : "Verzeiht Groß/klein, Akzente, kleine Tippfehler"}
+                      ? t("cloze.strict")
+                      : t("cloze.relaxed")}
                   </Text>
                 </View>
                 <Switch
@@ -850,7 +850,7 @@ export default function ClozeScreen() {
                     marginBottom: spacing.md,
                   }}
                 >
-                  Abgefragte Richtung
+                  {t("study.direction")}
                 </Text>
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
                   <Text
@@ -887,7 +887,7 @@ export default function ClozeScreen() {
                     marginTop: spacing.md,
                   }}
                 >
-                  Richtung tauschen
+                  {t("study.swap")}
                 </Text>
               </TouchableOpacity>
 
@@ -936,12 +936,12 @@ export default function ClozeScreen() {
                     fontSize: typography.lg,
                   }}
                 >
-                  Weitermachen
+                  {t("study.resume")}
                 </Text>
                 <Text
                   style={{ color: colors.textInverse, fontSize: typography.sm, marginTop: 2 }}
                 >
-                  {resume.index >= resume.cards.length ? "Runde abgeschlossen" : `Karte ${resume.index + 1} von ${resume.cards.length}`}
+                  {resume.index >= resume.cards.length ? t("study.complete") : t("review.cardOf", { current: resume.index + 1, total: resume.cards.length })}
                 </Text>
               </TouchableOpacity>
             )}
@@ -982,7 +982,7 @@ export default function ClozeScreen() {
                   fontSize: typography.lg,
                 }}
               >
-                {canResume ? "Von vorne beginnen" : "Starten"}
+                {canResume ? t("study.restart") : t("study.start")}
               </Text>
             </TouchableOpacity>
           </ScrollView>
@@ -1005,7 +1005,7 @@ export default function ClozeScreen() {
 
     return (
       <>
-        {screenHeader("Auswertung")}
+        {screenHeader(t("cloze.results"))}
         <SafeAreaView
           edges={["bottom"]}
           style={{ flex: 1, backgroundColor: colors.background }}
@@ -1022,7 +1022,7 @@ export default function ClozeScreen() {
           >
             <StudyResult
               headline={`${pct}%`}
-              subtitle={`${correct} von ${total} richtig`}
+              subtitle={t("cloze.score", { correct, total })}
               accessory={
                 <View style={{ gap: spacing.sm, alignItems: "center" }}>
                   <Text
@@ -1034,8 +1034,8 @@ export default function ClozeScreen() {
                     }}
                   >
                     {allRight
-                      ? `Alles richtig — stark${displayName ? `, ${displayName}` : ""}!`
-                      : `${wrongCount} ${wrongCount === 1 ? "Karte" : "Karten"} noch offen.`}
+                      ? displayName ? t("study.fullScoreNamed", { name: displayName }) : t("study.fullScore")
+                      : t("cloze.remaining", { count: wrongCount })}
                   </Text>
                   {/* Bis #611 sagte dieser Modus kein Wort zu den Punkten —
                       obwohl er längst abrechnet. */}
@@ -1047,18 +1047,18 @@ export default function ClozeScreen() {
                   ? []
                   : [
                       {
-                        label: `Nur die nicht gewussten (${wrongCount})`,
+                        label: t("review.onlyWrong", { count: wrongCount }),
                         onPress: () => void startRound(wrong),
                         variant: "primary" as const,
                       },
                     ]),
                 {
-                  label: "Alle nochmal",
+                  label: t("review.againAll"),
                   onPress: () => void startRound(studyPool),
                   variant: allRight ? ("primary" as const) : ("secondary" as const),
                   reload: true,
                 },
-                { label: "Einstellungen", onPress: () => setPhase("setup"), variant: "ghost" as const },
+                { label: t("study.settings"), onPress: () => setPhase("setup"), variant: "ghost" as const },
               ]}
             />
           </ScrollView>
@@ -1072,7 +1072,7 @@ export default function ClozeScreen() {
 
   return (
     <>
-      {screenHeader(deckTitle ?? "Lückentext")}
+      {screenHeader(deckTitle ?? t("deck.cloze"))}
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : undefined}
         style={{ flex: 1 }}
@@ -1096,7 +1096,7 @@ export default function ClozeScreen() {
                   textAlign: "center",
                 }}
               >
-                Karte {idx + 1} von {round.length}
+                {t("review.cardOf", { current: idx + 1, total: round.length })}
               </Text>
               <View
                 style={{
@@ -1137,7 +1137,7 @@ export default function ClozeScreen() {
                     setEditingCard(true);
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel="Karte bearbeiten"
+                  accessibilityLabel={t("review.editCard")}
                   activeOpacity={0.6}
                   hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   style={{ position: "absolute", top: spacing.md, left: spacing.md }}
@@ -1150,7 +1150,7 @@ export default function ClozeScreen() {
                   onPress={() => toggleCardStar(current.id, starredMap, setStarredMap)}
                   accessibilityRole="button"
                   accessibilityLabel={
-                    starredMap[current.id] ? "Markierung entfernen" : "Karte markieren"
+                    starredMap[current.id] ? t("review.removeStar") : t("review.starCard")
                   }
                   accessibilityState={{ selected: starredMap[current.id] ?? false }}
                   activeOpacity={0.6}
@@ -1173,7 +1173,7 @@ export default function ClozeScreen() {
                   paddingRight: 28,
                 }}
               >
-                {parsed?.isCloze ? "Ergänze die Lücke" : "Wie lautet die Antwort?"}
+                {parsed?.isCloze ? t("cloze.fill") : t("cloze.answer")}
               </Text>
               <Text
                 style={{
@@ -1199,7 +1199,7 @@ export default function ClozeScreen() {
               returnKeyType="done"
               blurOnSubmit={false}
               onSubmitEditing={handleCheck}
-              placeholder="Antwort eintippen…"
+              placeholder={t("cloze.input")}
               placeholderTextColor={colors.textTertiary}
               style={{
                 borderWidth: 1.5,
@@ -1257,10 +1257,10 @@ export default function ClozeScreen() {
                       }}
                     >
                       {wasCorrect
-                        ? "Richtig"
+                        ? t("cloze.right")
                         : nearMiss
-                          ? "Fast — achte auf die Großschreibung"
-                          : "Falsch"}
+                          ? t("cloze.almost")
+                          : t("cloze.incorrect")}
                     </Text>
                     <Text
                       style={{
@@ -1269,7 +1269,7 @@ export default function ClozeScreen() {
                         marginTop: 2,
                       }}
                     >
-                      Lösung: {parsed?.answer}
+                      {t("cloze.solution")} {parsed?.answer}
                     </Text>
                   </View>
                 </View>
@@ -1299,7 +1299,7 @@ export default function ClozeScreen() {
                         fontSize: typography.base,
                       }}
                     >
-                      Trotzdem als richtig zählen
+                      {t("cloze.override")}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -1352,7 +1352,7 @@ export default function ClozeScreen() {
                         fontSize: typography.base,
                       }}
                     >
-                      Prüfen
+                      {t("cloze.check")}
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -1375,7 +1375,7 @@ export default function ClozeScreen() {
                         fontSize: typography.base,
                       }}
                     >
-                      Weiß ich nicht
+                      {t("cloze.skip")}
                     </Text>
                   </TouchableOpacity>
                 </>
@@ -1402,7 +1402,7 @@ export default function ClozeScreen() {
                       fontSize: typography.base,
                     }}
                   >
-                    {idx + 1 >= round.length ? "Zur Auswertung" : "Weiter"}
+                    {idx + 1 >= round.length ? t("cloze.finish") : t("onboarding.next")}
                   </Text>
                   <ArrowRight size={18} color={colors.textInverse} />
                 </TouchableOpacity>
