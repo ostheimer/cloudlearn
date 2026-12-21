@@ -452,7 +452,7 @@ export const resources = {
       // LP Insufficient Modal
       "lp.insufficientTitle": "Nicht genug LP",
       "lp.insufficientDetail": "Dieses Feature kostet {{cost}} LP. Du hast {{balance}} LP.",
-      "lp.insufficientHint": "Du hast {{balance}} LP. KI-Scan kostet {{cost}} LP. Neue Lernpunkte bekommst du durchs Lernen.",
+      "lp.insufficientHint": "Du hast {{balance}} LP. Neue Lernpunkte bekommst du durchs Lernen.",
       // Untertitel einer gesperrten Scan-Quelle (#611). Wortlaut wie im Web
       // (dashboard/import); der Lern-Hinweis steht im Warnstreifen darüber,
       // damit er an fünf Kacheln nicht fünfmal wiederholt wird.
@@ -1545,7 +1545,7 @@ export const resources = {
       // LP Insufficient Modal
       "lp.insufficientTitle": "Not enough LP",
       "lp.insufficientDetail": "This feature costs {{cost}} LP. You have {{balance}} LP.",
-      "lp.insufficientHint": "You have {{balance}} LP. AI scan costs {{cost}} LP. You earn new LP by studying.",
+      "lp.insufficientHint": "You have {{balance}} LP. You earn new LP by studying.",
       "lp.sourceTooExpensive": "Your LP aren't enough for this ({{balance}} of {{cost}})",
       "lp.earnMore": "Top up",
       "lp.learnNow": "Learn now",

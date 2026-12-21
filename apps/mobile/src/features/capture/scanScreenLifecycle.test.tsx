@@ -1,14 +1,15 @@
 import React, { createContext, useContext, useEffect } from "react";
 import { act, create, type ReactTestRenderer, type ReactTestInstance } from "react-test-renderer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useUsageStore } from "../../store/usageStore";
 import { resources } from "../../i18n/resources";
 import { useOcrEditorState } from "../ocr/ocrEditorState";
 
 const mocks = vi.hoisted(() => ({
   language: "de" as "de" | "en",
-  alert: vi.fn(), push: vi.fn(), scanImage: vi.fn(), createDeck: vi.fn(), createCard: vi.fn(),
+  scanText: vi.fn(), alert: vi.fn(), push: vi.fn(), scanImage: vi.fn(), createDeck: vi.fn(), createCard: vi.fn(),
   listCardsInDeck: vi.fn(), listDecks: vi.fn(), loadScanDraft: vi.fn(), saveScanDraft: vi.fn(),
-  clearScanDraft: vi.fn(), setUsage: vi.fn(), deductLp: vi.fn(),
+  clearScanDraft: vi.fn(), deductLp: vi.fn(),
   getLpBalance: vi.fn(), pickPdf: vi.fn(), importPdf: vi.fn(), takePicture: vi.fn(), consent: vi.fn(),
 }));
 const Focus = createContext(true);
@@ -46,14 +47,8 @@ function translate(key: string, values: Record<string, unknown> = {}) {
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: translate, i18n: { language: mocks.language } }) }));
 vi.mock("../../theme", () => ({ useColors: () => ({}), spacing: {}, radius: {}, typography: {}, shadows: {} }));
 vi.mock("../../store/sessionStore", () => ({ useSessionStore: (select: (s: { userId: string }) => unknown) => select({ userId: "local-test" }) }));
-vi.mock("../../store/usageStore", () => ({
-  useUsageStore: (select: (s: Record<string, unknown>) => unknown) => select({
-    setUsage: mocks.setUsage, deductLp: mocks.deductLp, lpBalance: 400,
-    lpCostAiScan: 10, lpCostUrlImport: 10, lpCostPdfImport: 10, tier: "pro", maxDecks: 100, maxCardsPerDeck: 100,
-  }), usageFromBalanceResponse: vi.fn(),
-}));
 vi.mock("../../lib/api", () => ({
-  scanImage: mocks.scanImage, createDeck: mocks.createDeck, createCard: mocks.createCard,
+  scanText: mocks.scanText, scanImage: mocks.scanImage, createDeck: mocks.createDeck, createCard: mocks.createCard,
   listCardsInDeck: mocks.listCardsInDeck, listDecks: mocks.listDecks, getLpBalance: mocks.getLpBalance, importPdf: mocks.importPdf,
 }));
 vi.mock("./scanDraft", () => ({ loadScanDraft: mocks.loadScanDraft, saveScanDraft: mocks.saveScanDraft, clearScanDraft: mocks.clearScanDraft }));
@@ -109,6 +104,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.language = "de";
   useOcrEditorState.getState().reset();
+  useUsageStore.setState({
+    ...useUsageStore.getInitialState(), tier: "pro", lpBalance: 400,
+    maxDecks: 100, maxCardsPerDeck: 100, deductLp: mocks.deductLp,
+  });
   mocks.consent.mockResolvedValue(true);
   mocks.getLpBalance.mockResolvedValue({ lpBalance: 400, lpCostAiScan: 17, lpCostPdfImport: 29 });
   mocks.pickPdf.mockResolvedValue({ canceled: false, assets: [{ name: "notes.pdf", uri: "local.pdf", size: 1000, base64: "a".repeat(1000) }] });
@@ -125,6 +124,62 @@ afterEach(async () => {
   if (renderer) await act(async () => renderer.unmount());
   renderer = undefined as unknown as ReactTestRenderer;
   vi.unstubAllGlobals();
+});
+
+describe("text scan price", () => {
+  beforeEach(() => {
+    useUsageStore.setState(useUsageStore.getInitialState());
+    mocks.scanText.mockResolvedValue({ cards: [], fallbackUsed: false });
+  });
+
+  it("rechecks a stale shortfall before entry and blocks an unaffordable submission", async () => {
+    useUsageStore.setState({ lpBalance: 6, lpCostAiScan: 10, maxDecks: 100, maxCardsPerDeck: 100 });
+    mocks.getLpBalance.mockResolvedValue({ lpBalance: 6, lpCostAiScan: 5 });
+    await show(true);
+    const hint = button(translate("lp.earnMore"));
+    expect(text(hint)).not.toContain("10 LP");
+    await press(translate("lp.earnMore"));
+    expect(mocks.push).toHaveBeenCalledWith("/lp-store");
+    await press(translate("scan.textTitle"));
+    expect(mocks.getLpBalance).toHaveBeenCalledOnce();
+    await press(translate("scan.loadExample"));
+    mocks.getLpBalance.mockResolvedValue({ lpBalance: 6, lpCostAiScan: 10 });
+    await press(translate("scan.generateBtn"));
+    expect(mocks.getLpBalance).toHaveBeenCalledTimes(2);
+    expect(mocks.consent).not.toHaveBeenCalled();
+    expect(mocks.scanText).not.toHaveBeenCalled();
+    expect(useUsageStore.getState().lpBalance).toBe(6);
+  });
+
+  it.each(["de", "en"] as const)("retries offline without losing text and confirms each fresh quote in %s", async language => {
+    mocks.language = language;
+    mocks.getLpBalance.mockRejectedValue(new Error("offline"));
+    await show(true);
+    expect.soft(text(button(translate("scan.textTitle")))).not.toContain("10 LP");
+    await press(translate("scan.textTitle"));
+    await press(translate("scan.loadExample"));
+    const generate = translate("scan.generateBtn");
+    expect.soft(text(button(generate))).not.toContain("10 LP");
+    await press(generate);
+    expect.soft(mocks.scanText).not.toHaveBeenCalled();
+    expect(mocks.alert).toHaveBeenCalledWith(expect.any(String), translate("scan.costUnavailable"));
+    expect(mocks.consent).not.toHaveBeenCalled();
+    expect(renderer.root.findByType("TextInput" as never).props.value).toBe(translate("scan.example"));
+
+    for (const [tier, cost] of [["free", 10], ["pro", 5]] as const) {
+      mocks.getLpBalance.mockResolvedValue({ tier, lpBalance: 20, lpCostAiScan: cost });
+      const submit = button(generate).props.onPress;
+      const { done } = await beginPress(generate);
+      await act(async () => submit());
+      expect(mocks.alert.mock.calls.at(-1)?.[1]).toBe(translate("scan.costBody", { cost, balance: 20 }));
+      expect(mocks.scanText).not.toHaveBeenCalled();
+      await answer(tier === "free" ? "scan.costCancel" : "scan.costConfirm");
+      await act(async () => { await done; });
+    }
+    expect(useUsageStore.getState().lpBalance).toBe(15);
+    expect(mocks.scanText).toHaveBeenCalledOnce();
+    expect(mocks.consent).toHaveBeenCalledOnce();
+  });
 });
 
 describe("mounted Scan tab lifecycle", () => {

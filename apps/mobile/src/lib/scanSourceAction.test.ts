@@ -14,7 +14,7 @@ describe("Scan-Quellen: Kostenhilfe vor Dateiauswahl (#701)", () => {
     for (const call of [
       'selectSource("aiScan", lpCostAiScan, openCamera)',
       'selectSource("aiScan", lpCostAiScan, handlePickFromGallery)',
-      'selectSource("aiScan", lpCostAiScan, () => setMode("text"))',
+      'onPress={openTextEditor}',
       'selectSource("urlImport", lpCostUrlImport, () => setMode("url"))',
       'selectSource("pdfImport", lpCostPdfImport, handlePickPdf)',
     ]) expect(sourceButtons.includes(call), call).toBe(true);
