@@ -341,7 +341,7 @@ export const resources = {
       hasAccount: "Bereits ein Konto?",
       scanTab: "Scan",
       "scan.costTitle": "Lernpunkte verwenden?",
-      "scan.costBody": "Dieser Scan kostet {{cost}} LP. Dein Guthaben: {{balance}} LP. Möchtest du fortfahren?",
+      "scan.costBody": "Der Scan kostet {{cost}} LP. Du hast {{balance}} LP. Weiter?",
       "scan.costCancel": "Abbrechen",
       "scan.costConfirm": "Ja, fortfahren",
       "scan.costUnavailable": "Die aktuellen Scan-Kosten konnten nicht geladen werden. Bitte versuche es erneut.",
