@@ -576,22 +576,51 @@ export default function ScanScreen() {
     }
   };
 
+  const loadScanPrice = async (feature: "aiScan" | "pdfImport") => {
+    const usage = await getLpBalance();
+    const cost = feature === "aiScan" ? usage.lpCostAiScan : usage.lpCostPdfImport;
+    if (!Number.isFinite(cost) || cost < 0 || !Number.isFinite(usage.lpBalance)) {
+      throw new Error("Invalid usage response");
+    }
+    setUsage(usageFromBalanceResponse(usage));
+    return { cost, balance: usage.lpBalance };
+  };
+
+  // Ein alter Gratis-Preis darf einem Pro-Konto den Editor nicht versperren.
+  const openTextEditor = async () => {
+    if (loading || saving || paidImportPending.current) return;
+    if (!afford.aiScan) {
+      paidImportPending.current = true;
+      setLoading(true);
+      try {
+        const { cost, balance } = await loadScanPrice("aiScan");
+        if (balance < cost) {
+          setLpModalFeature("aiScan");
+          setLpModalCost(cost);
+          setLpModalVisible(true);
+          return;
+        }
+      } catch {
+        // Schreiben bleibt offline möglich. Vor dem Senden erneut prüfen.
+      } finally {
+        paidImportPending.current = false;
+        setLoading(false);
+      }
+    }
+    setMode("text");
+  };
+
   const approvePaidImport = async (feature: "aiScan" | "pdfImport") => {
     try {
-      const usage = await getLpBalance();
-      const cost = feature === "aiScan" ? usage.lpCostAiScan : usage.lpCostPdfImport;
-      if (!Number.isFinite(cost) || cost < 0 || !Number.isFinite(usage.lpBalance)) {
-        throw new Error("Invalid usage response");
-      }
-      setUsage(usageFromBalanceResponse(usage));
-      if (usage.lpBalance < cost) {
+      const { cost, balance } = await loadScanPrice(feature);
+      setLpModalCost(cost);
+      if (balance < cost) {
         setLpModalFeature(feature);
-        setLpModalCost(cost);
         setLpModalVisible(true);
         return null;
       }
       const allowed = await confirmScanCost(
-        cost, usage.lpBalance,
+        cost, balance,
         (key, values) => values ? t(key, values) : t(key),
         Alert.alert, Platform.OS,
       );
@@ -696,17 +725,19 @@ export default function ScanScreen() {
   };
 
   const handleGenerateFromText = async () => {
-    if (!editedText.trim() || !userId) return;
-    if (!(await confirmAiImport("text", t, Alert.alert))) return;
+    if (!editedText.trim() || !userId || paidImportPending.current) return;
+    paidImportPending.current = true;
     setLoading(true);
-    setCards([]);
-    setSaved(false);
-    setImageUri(null);
-    setImageBase64(null);
-    setSourceUrl("");
-    setPdfFileName("");
-    setPdfPageCount(null);
     try {
+      const approval = await approvePaidImport("aiScan");
+      if (!approval || !(await confirmAiImport("text", t, Alert.alert))) return;
+      setCards([]);
+      setSaved(false);
+      setImageUri(null);
+      setImageBase64(null);
+      setSourceUrl("");
+      setPdfFileName("");
+      setPdfPageCount(null);
       // Aufräumen erst hier statt bei jedem Tastendruck (#609) — die Eingabe
       // selbst bleibt unangetastet, sonst frisst der Editor Leerzeichen.
       const text = normalizeOcrText(editedText);
@@ -720,18 +751,18 @@ export default function ScanScreen() {
         deductLp(result.usage.lpSpent);
         setUsage({ lpBalance: result.usage.lpBalance });
       } else {
-        deductLp(lpCostAiScan);
+        deductLp(approval.cost);
       }
       setMode("choose");
     } catch (error: unknown) {
       if (shouldOpenLpModal(error)) {
         setLpModalFeature("aiScan");
-        setLpModalCost(lpCostAiScan);
         setLpModalVisible(true);
         return;
       }
       Alert.alert(t(IMPORT_ERROR_TITLE_KEY), t(importErrorKey(error, "text")));
     } finally {
+      paidImportPending.current = false;
       setLoading(false);
     }
   };
@@ -1089,10 +1120,22 @@ export default function ScanScreen() {
     );
   }
 
+  const lpModal = (
+    <LpInsufficientModal
+      visible={lpModalVisible}
+      cost={lpModalCost}
+      balance={lpBalance}
+      feature={lpModalFeature}
+      onClose={() => setLpModalVisible(false)}
+      onAdRewarded={(newBalance) => setUsage({ lpBalance: newBalance })}
+    />
+  );
+
   // --- Text Input View ---
   if (mode === "text") {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
+        {lpModal}
         <ScrollView
           style={{ flex: 1 }}
           contentContainerStyle={{ padding: spacing.lg, gap: spacing.lg }}
@@ -1114,6 +1157,7 @@ export default function ScanScreen() {
               {t("scan.textTitle")}
             </Text>
             <TouchableOpacity
+              disabled={loading}
               onPress={() => setMode("choose")}
               style={{
                 flexDirection: "row",
@@ -1135,6 +1179,7 @@ export default function ScanScreen() {
           </View>
 
           <TextInput
+            editable={!loading}
             multiline
             value={editedText}
             onChangeText={setEditedText}
@@ -1195,13 +1240,11 @@ export default function ScanScreen() {
 
           <TouchableOpacity
             onPress={handleGenerateFromText}
-            // Reichen die Punkte nicht, ist der Knopf zu (#611) — der
-            // Warnstreifen darüber sagt, woran es liegt.
-            disabled={loading || !editedText.trim() || !afford.aiScan}
+            disabled={loading || !editedText.trim()}
             activeOpacity={0.8}
             style={{
               backgroundColor:
-                loading || !editedText.trim() || !afford.aiScan
+                loading || !editedText.trim()
                   ? colors.textTertiary
                   : colors.primary,
               borderRadius: radius.md,
@@ -1220,12 +1263,6 @@ export default function ScanScreen() {
                 <Text style={{ color: colors.textInverse, fontSize: typography.lg, fontWeight: typography.bold }}>
                   {t("scan.generateBtn")}
                 </Text>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 2, backgroundColor: "rgba(255,255,255,0.25)", borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
-                  <Zap size={13} color={colors.textInverse} />
-                  <Text style={{ color: colors.textInverse, fontSize: typography.xs, fontWeight: typography.bold }}>
-                    {lpCostAiScan} LP
-                  </Text>
-                </View>
               </>
             )}
           </TouchableOpacity>
@@ -1434,13 +1471,10 @@ export default function ScanScreen() {
           </View>
         )}
 
-        {/* LP insufficient hint — jetzt gegen den GÜNSTIGSTEN Weg (#611).
-            Vorher stand hier fest lpCostAiScan: derselbe Wert, aber aus dem
-            falschen Grund. Reicht es nicht mal für den günstigsten, geht gar
-            nichts — die teureren Quellen sagen es an ihrer Kachel selbst. */}
+        {/* Ein alter Tarif darf auch im allgemeinen Hinweis keinen Preis vorgeben. */}
         {!afford.anyAffordable && cards.length === 0 && !loading && (
           <TouchableOpacity
-            onPress={() => { setLpModalFeature("aiScan"); setLpModalCost(afford.cheapest); setLpModalVisible(true); }}
+            onPress={() => router.push("/lp-store")}
             activeOpacity={0.8}
             style={{
               backgroundColor: colors.warningLight,
@@ -1455,7 +1489,7 @@ export default function ScanScreen() {
           >
             <Zap size={16} color={colors.warning} />
             <Text style={{ flex: 1, color: colors.text, fontSize: typography.sm }}>
-              {t("lp.insufficientHint", { cost: afford.cheapest, balance: lpBalance })}
+              {t("lp.insufficientHint", { balance: lpBalance })}
             </Text>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 3 }}>
               <Text style={{ color: colors.warning, fontSize: typography.xs, fontWeight: typography.semibold }}>
@@ -1499,15 +1533,7 @@ export default function ScanScreen() {
           </View>
         )}
 
-        {/* LpInsufficientModal */}
-        <LpInsufficientModal
-          visible={lpModalVisible}
-          cost={lpModalCost}
-          balance={lpBalance}
-          feature={lpModalFeature}
-          onClose={() => setLpModalVisible(false)}
-          onAdRewarded={(newBalance) => setUsage({ lpBalance: newBalance })}
-        />
+        {lpModal}
 
         {/* Ziel-Deck wählen (#612) — die Platz-Nachfragen übernimmt weiterhin
             confirmSaveToDeck, das Fenster wählt nur aus. */}
@@ -1687,10 +1713,9 @@ export default function ScanScreen() {
 
             {/* Text input button */}
             <TouchableOpacity
-              onPress={() => selectSource("aiScan", lpCostAiScan, () => setMode("text"))}
+              onPress={openTextEditor}
               disabled={loading || saving}
               accessibilityRole="button"
-              accessibilityHint={!afford.aiScan ? t("lp.earnMore") : undefined}
               activeOpacity={0.8}
               style={{
                 backgroundColor: colors.warning,
@@ -1725,15 +1750,7 @@ export default function ScanScreen() {
                   {t("scan.textTitle")}
                 </Text>
                 <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: typography.sm, marginTop: 2 }}>
-                  {afford.aiScan
-                    ? t("scan.textHint")
-                    : t("lp.sourceTooExpensive", { balance: lpBalance, cost: lpCostAiScan })}
-                </Text>
-              </View>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: "rgba(255,255,255,0.25)", borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3 }}>
-                <Zap size={13} color={colors.textInverse} />
-                <Text style={{ color: colors.textInverse, fontSize: typography.xs, fontWeight: typography.bold }}>
-                  {lpCostAiScan} LP
+                  {t("scan.textHint")}
                 </Text>
               </View>
               <ChevronRight size={20} color="rgba(255,255,255,0.5)" />

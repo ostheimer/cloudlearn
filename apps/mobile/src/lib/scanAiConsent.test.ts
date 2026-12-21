@@ -142,7 +142,7 @@ describe("AI imports require permission before transmission", () => {
     for (const method of ["scanImage", "importPdf", "scanText", "importFromUrl"]) expect(c[method]).not.toHaveBeenCalled();
     expect(c.deductLp).not.toHaveBeenCalled();
     expect(c.setCards).not.toHaveBeenCalled();
-    if (kind === "photo" || kind === "pdf") expect(c.setLoading).toHaveBeenLastCalledWith(false);
+    if (kind === "photo" || kind === "pdf" || kind === "text") expect(c.setLoading).toHaveBeenLastCalledWith(false);
     else expect(c.setLoading).not.toHaveBeenCalled();
   });
 
