@@ -106,6 +106,17 @@ module.exports = ({ config }) => {
       ...config.ios,
       infoPlist: {
         ...baseInfoPlist,
+        UIApplicationSceneManifest: {
+          UIApplicationSupportsMultipleScenes: false,
+          UISceneConfigurations: {
+            UIWindowSceneSessionRoleApplication: [
+              {
+                UISceneConfigurationName: "Default",
+                UISceneDelegateClassName: "$(PRODUCT_MODULE_NAME).SceneDelegate",
+              },
+            ],
+          },
+        },
         ...(INCLUDE_MOBILE_ADS_SDK
           ? { GADApplicationIdentifier: ADMOB_IOS_APP_ID }
           : {}),
@@ -131,6 +142,7 @@ module.exports = ({ config }) => {
           // Keep SecureStore in the dynamic config only once.
           p !== "expo-secure-store"
       ),
+      "./plugins/withIosScene.js",
       "expo-secure-store",
       [
         "expo-local-authentication",
